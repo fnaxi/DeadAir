@@ -13,4 +13,9 @@ UCLASS(Config = Game)
 class DEADAIR_API UDA_UIManagerSubsystem : public UGameUIManagerSubsystem
 {
 	GENERATED_BODY()
+
+public:
+	UFUNCTION(BlueprintCallable, Category = UserInterface)
+	void UpdateImageAtlasCoordinates(class UImage* Image, const FIntPoint& Coordinates, const FIntPoint& Size);
+	
 };

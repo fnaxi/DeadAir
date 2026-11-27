@@ -1,5 +1,6 @@
 // CopyRight © Dead Air Game. All Rights Reserved.
 
+using System;
 using UnrealBuildTool;
 
 public class DeadAir : ModuleRules
@@ -8,21 +9,17 @@ public class DeadAir : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		
-		// Game
 		PublicDependencyModuleNames.AddRange(
 		[
-		]);
-		
-		// Plugins
-		PublicDependencyModuleNames.AddRange(
-		[
+			// Game
+			// ...
+			
+			// Plugins
 			"CommonGame",
-			// "GameplayMessageRouter"
-		]);
-		
-		// Engine
-		PublicDependencyModuleNames.AddRange(
-		[
+			// "GameplayMessageRouter",
+			"DevWatermark",
+			
+			// Engine
 			"Core",
 			"CoreUObject",
 			
@@ -39,6 +36,7 @@ public class DeadAir : ModuleRules
 			"UMG",
 			"CommonUI"
 		]);
+		
 		PrivateDependencyModuleNames.AddRange(
 		[
 			// ...
@@ -57,8 +55,42 @@ public class DeadAir : ModuleRules
 			"DeadAir"
 		]);
 
-		PrivateIncludePaths.AddRange(
+		const string BuildType = "development";
+		
+		int BuildNumber = GenerateBuildNumber(DateTime.UtcNow.Date, DevelopmentStartDate);
+		PublicDefinitions.AddRange(
 		[
+			$"BUILD_NAME=TEXT(\"{BuildType}_build_{BuildNumber}\")"
 		]);
 	}
+	
+	public static int GenerateBuildNumber(DateTime CurrentDate, DateTime StartDate)
+	{
+		DateTime Date = CurrentDate.Date;
+		DateTime Start = StartDate.Date;
+
+		if (Date < Start) return 1000;
+
+		int YearIndex = 1;
+		DateTime YearStart = Start;
+		DateTime NextYearStart = Start.AddYears(1);
+
+		while (Date >= NextYearStart)
+		{
+			YearIndex++;
+			YearStart = NextYearStart;
+			NextYearStart = Start.AddYears(YearIndex);
+		}
+
+		int DaysInDevYear = (NextYearStart - YearStart).Days;
+		int DayOffset = (Date - YearStart).Days;
+
+		// spread 0..(days_in_dev_year - 1) across 0..999
+		int Days = (int) Math.Floor((double)DayOffset * 1000.0 / DaysInDevYear);
+		Days = Math.Clamp(Days, 0, 999);
+
+		return (YearIndex * 1000) + Days;
+	}
+	
+	private static readonly DateTime DevelopmentStartDate = new(2025, 7, 13, 0, 0, 0, DateTimeKind.Utc); // 2025, July 13
 }

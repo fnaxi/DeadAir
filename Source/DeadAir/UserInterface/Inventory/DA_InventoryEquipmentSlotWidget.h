@@ -1,0 +1,33 @@
+// CopyRight © Dead Air Game. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "Equipment/DA_EquipmentDefinition.h"
+#include "DA_InventoryEquipmentSlotWidget.generated.h"
+
+/**
+ * 
+ */
+UCLASS(Abstract)
+class DEADAIR_API UDA_InventoryEquipmentSlotWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	void UpdateSlot(class UDA_InventoryItem* InItem);
+	
+protected:
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<class UImage> Icon;
+	
+	UPROPERTY(EditInstanceOnly)
+	EDA_EquipmentSlot EquipmentSlot;
+	
+	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
+
+private:
+	UPROPERTY()
+	TWeakObjectPtr<UDA_InventoryItem> Item;
+};

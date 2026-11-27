@@ -17,7 +17,7 @@ class DEADAIR_API UDA_InventoryItemWidgetBase : public UCommonUserWidget
 public:
 	virtual void InitializeSlot(class UDA_InventoryItem* InItem, const float InSize);
 
-	FORCEINLINE	UDA_InventoryItem* GetItem() const { return Item; }
+	FORCEINLINE	UDA_InventoryItem* GetItem() const { return Item.Get(); }
 	
 protected:
 	UPROPERTY(meta=(BindWidget))
@@ -27,8 +27,7 @@ protected:
 	TObjectPtr<class UImage> Icon;
 	
 	UPROPERTY()
-	TObjectPtr<UDA_InventoryItem> Item;
+	TWeakObjectPtr<UDA_InventoryItem> Item;
 
 	void SetSlotSize(float Size) const;
-	void ChangeIcon(const FIntPoint& Coordinates, const FIntPoint& Size);
 };

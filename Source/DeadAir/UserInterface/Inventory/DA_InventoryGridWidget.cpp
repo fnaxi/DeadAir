@@ -32,6 +32,8 @@ void UDA_InventoryGridWidget::ResetCellsToDefaultColor()
 	{
 		CellWidget->SetCellColor(CellWidget->GetDefaultCellColor());
 	}
+
+	UE_LOG(X_Inventory, VeryVerbose, TEXT("%s: Reset cells to default color"), *Inventory->GetOwner()->GetName())
 }
 
 void UDA_InventoryGridWidget::ChangeItemsLayer(const int32 Layer)
@@ -43,6 +45,8 @@ void UDA_InventoryGridWidget::ChangeItemsLayer(const int32 Layer)
 			GridSlot->SetLayer(Layer);
 		}
 	}
+
+	UE_LOG(X_Inventory, Verbose, TEXT("%s: Changed grid items layer to %d"), *Inventory->GetOwner()->GetName(), Layer)
 }
 
 void UDA_InventoryGridWidget::NativeOnInitialized()
@@ -82,6 +86,9 @@ void UDA_InventoryGridWidget::CreateItems()
 	ItemWidgets.Empty();
 	for (UDA_InventoryItem* Item : Inventory->GetItems())
 	{
+		//@TODO: revisit this
+		if (!Item || Item->IsEquipped()) return;
+		
 		ENSURE_KISMET(ItemWidgetClass)
 		
 		UDA_InventoryItemWidget* ItemWidget = CreateWidget<UDA_InventoryItemWidget>(GetOwningPlayer(), ItemWidgetClass);

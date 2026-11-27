@@ -17,14 +17,17 @@ class DEADAIR_API UDA_InventoryItem : public UObject
 public:
 	UDA_InventoryItem(const FObjectInitializer& ObjectInitializer);
 
-	UFUNCTION(BlueprintPure)
+	UFUNCTION(BlueprintPure, Category=Inventory)
 	UDA_InventoryComponent* GetOwnerInventory() const { return OwnerInventory.Get(); }
-
+	
 	void SetOwningInventory(UDA_InventoryComponent* InInventory);
 	void SetDefinition(UDA_InventoryItemDefinition* InDefinition);
 	
 	/** Stores the first cell coordinates (top-left cell of our item) where we stored this item in the grid. */
 	void SetStartCoordinates(const FIntPoint& Coordinates);
+
+	//@TODO: revisit this
+	bool IsEquipped() const { return GetStartCoordinates() == INDEX_NONE; }
 
 	/**
 	 * Calculates how many cells are needed to store this item based on Size.
@@ -41,6 +44,14 @@ public:
 	FIntPoint	GetSize()				const;
 	FIntPoint	GetAtlasCoordinates()	const;
 	float		GetWeight()				const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure=false, meta=(DeterminesOutputType=FragmentClass))
+	const class UDA_InventoryItemFragment* FindFragmentByClass(TSubclassOf<UDA_InventoryItemFragment> FragmentClass) const;
+
+	template <typename ResultClass> const ResultClass* FindFragmentByClass() const
+	{
+		return (ResultClass*)FindFragmentByClass(ResultClass::StaticClass());
+	}
 	
 private:
 	/** Item's owning inventory component reference. */

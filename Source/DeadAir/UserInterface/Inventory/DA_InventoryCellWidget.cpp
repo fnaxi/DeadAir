@@ -21,7 +21,7 @@ void UDA_InventoryCellWidget::InitializeCell(const FIntPoint& InCoordinates, UDA
 
 	CoordinatesText->SetText(FText::FromString(FString::Printf(TEXT("(%i;%i)"), Coordinates.X, Coordinates.Y)));
 
-	constexpr bool bUseDebugCoordinates = false;
+	constexpr bool bUseDebugCoordinates = true;
 	if (!bUseDebugCoordinates)
 	{
 		CoordinatesText->SetVisibility(ESlateVisibility::Hidden);
@@ -64,12 +64,12 @@ void UDA_InventoryCellWidget::NativeOnDragEnter(const FGeometry& InGeometry, con
 			if (Item->GetOwnerInventory()->DoesItemFit(Item->GetSizeInCells(), TargetCoordinates, Item))
 			{
 				Grid->GetCellWidgets()[Index]->SetCellColor(ValidCellPlacementColor);
-				UE_LOG(X_Inventory, VeryVerbose, TEXT("Item fits in %s coordinates"), *Coordinates.ToString())
+				UE_LOG(X_Inventory, VeryVerbose, TEXT("Item fits in %s coordinates"), *Element.ToString())
 			}
 			else
 			{
 				Grid->GetCellWidgets()[Index]->SetCellColor(InvalidCellPlacementColor);
-				UE_LOG(X_Inventory, VeryVerbose, TEXT("Item can't be fit in %s coordinates"), *Coordinates.ToString())
+				UE_LOG(X_Inventory, VeryVerbose, TEXT("Item can't be fit in %s coordinates"), *Element.ToString())
 			}
 		}
 	}
@@ -91,8 +91,6 @@ void UDA_InventoryCellWidget::NativeOnDragCancelled(const FDragDropEvent& InDrag
 
 bool UDA_InventoryCellWidget::NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
 {
-	Super::NativeOnDrop(InGeometry, InDragDropEvent, InOperation);
-
 	if (!InOperation || !InOperation->IsA<UDA_InventoryItem_DragDropOperation>()) return false;
 
 	Grid->ResetCellsToDefaultColor();
@@ -103,7 +101,10 @@ bool UDA_InventoryCellWidget::NativeOnDrop(const FGeometry& InGeometry, const FD
 	UDA_InventoryComponent* Inventory = Item->GetOwnerInventory();
 	if (ensure(Inventory != nullptr))
 	{
-		Inventory->MoveItem(Item, Item->GetCoordinatesFromHover(Coordinates));
+		if (!Inventory->MoveItem(Item, Item->GetCoordinatesFromHover(Coordinates)))
+		{
+			Inventory->NotifyInventoryUpdated(); //@TODO: Revisit this 
+		}
 	}
 	
 	return true;

@@ -10,7 +10,7 @@ public class DeadAirEditorTarget : TargetRules
 		Type = TargetType.Editor;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_6;
 		DefaultBuildSettings = BuildSettingsVersion.V5;
-
-		ExtraModuleNames.AddRange(["DeadAir"]);
+		
+		ExtraModuleNames.AddRange(["DeadAir", "DebugGUI"]);
 	}
 }

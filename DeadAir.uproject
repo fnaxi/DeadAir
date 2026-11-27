@@ -8,6 +8,11 @@
 			"Name": "DeadAir",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "DebugGUI",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "PreDefault"
 		}
 	],
 	"Plugins": [
@@ -24,6 +29,10 @@
 		},
 		{
 			"Name": "GameplayAbilities",
+			"Enabled": true
+		},
+		{
+			"Name": "DevWatermark",
 			"Enabled": true
 		}
 	],

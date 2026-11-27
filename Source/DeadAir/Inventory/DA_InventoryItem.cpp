@@ -71,3 +71,13 @@ float UDA_InventoryItem::GetWeight() const
 	return Definition ? Definition->Weight : 0.0f;
 }
 
+const UDA_InventoryItemFragment* UDA_InventoryItem::FindFragmentByClass(const TSubclassOf<UDA_InventoryItemFragment> FragmentClass) const
+{
+	if ((Definition != nullptr) && (FragmentClass != nullptr))
+	{
+		return Definition->FindFragmentByClass(FragmentClass);
+	}
+
+	return nullptr;
+}
+

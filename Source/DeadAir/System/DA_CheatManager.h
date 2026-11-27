@@ -16,5 +16,11 @@ class DEADAIR_API UDA_CheatManager : public UCheatManager
 
 public:
 	UFUNCTION(Exec, BlueprintCallable, Category = "Cheat Manager")
-	void XAddInventoryItem(const FString& ItemName);
+	void XAddInventoryItem(const FName& ItemName);
+	
+	UFUNCTION(Exec, BlueprintCallable, Category = "Cheat Manager")
+	void XForceInventoryUpdate();
+
+	UFUNCTION(Exec, BlueprintCallable, Category = "Cheat Manager")
+	void XPrintInventoryContent();
 };

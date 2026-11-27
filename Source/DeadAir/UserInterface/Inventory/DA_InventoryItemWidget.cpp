@@ -21,7 +21,7 @@ void UDA_InventoryItemWidget::InitializeSlot(UDA_InventoryItem* InItem, const fl
 	ENSURE_KISMET(TooltipClass)
 	if (UDA_InventoryItemTooltip* Widget = CreateWidget<UDA_InventoryItemTooltip>(GetOwningPlayer(), TooltipClass))
 	{
-		Widget->InitializeTooltip(Item);
+		Widget->InitializeTooltip(Item.Get());
 		SetToolTip(Widget);
 	}
 }
@@ -30,12 +30,12 @@ void UDA_InventoryItemWidget::NativeOnDragDetected(const FGeometry& InGeometry, 
 {
 	Super::NativeOnDragDetected(InGeometry, InMouseEvent, OutOperation);
 
-	UE_LOG(X_Inventory, Verbose, TEXT("%s: Drag&Drop was detected for %s item"), *Item->GetOwnerInventory()->GetOwner()->GetName(), *Item.GetName())
+	UE_LOG(X_Inventory, Verbose, TEXT("%s: Drag&Drop was detected for %s item"), *Item->GetOwnerInventory()->GetOwner()->GetName(), *Item->GetName())
 
 	ENSURE_KISMET(DraggedItemWidgetClass)
 	if (UDA_InventoryDraggedItemWidget* DraggedWidget = CreateWidget<UDA_InventoryDraggedItemWidget>(GetOwningPlayer(), DraggedItemWidgetClass))
 	{
-		DraggedWidget->InitializeSlot(Item, Item->GetOwnerInventory()->GetCellSize());
+		DraggedWidget->InitializeSlot(Item.Get(), Item->GetOwnerInventory()->GetCellSize());
 
 		if (UDA_InventoryItem_DragDropOperation* DragDropOperation = NewObject<UDA_InventoryItem_DragDropOperation>(this))
 		{
@@ -53,6 +53,7 @@ void UDA_InventoryItemWidget::NativeOnDragCancelled(const FDragDropEvent& InDrag
 {
 	Super::NativeOnDragCancelled(InDragDropEvent, InOperation);
 
+	//@TODO: revisit this
 	UE_LOG(X_Inventory, Verbose, TEXT("%s: Drag&Drop operation was canceled"), *Item->GetOwnerInventory()->GetOwner()->GetName())
 	OnEndDrag.Execute();
 }
@@ -62,6 +63,7 @@ bool UDA_InventoryItemWidget::NativeOnDrop(const FGeometry& InGeometry, const FD
 	Super::NativeOnDrop(InGeometry, InDragDropEvent, InOperation);
 
 	UE_LOG(X_Inventory, Verbose, TEXT("%s: Drag&Drop operation has ended"), *Item->GetOwnerInventory()->GetOwner()->GetName())
+	OnEndDrag.Execute();
 	return true;
 }
 

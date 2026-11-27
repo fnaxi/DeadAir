@@ -47,8 +47,6 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = Weapon, meta=(ClampMin = 1, ClampMax = 2.5))
 	float BulletSpread = 1.25f;
-
-	//@TODO: WeaponDefinition
 	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

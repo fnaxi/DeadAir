@@ -30,7 +30,7 @@ struct FDA_AbilitySet_GameplayAbility
 
 	/** Tag used to process input for the ability. */
 	UPROPERTY(EditDefaultsOnly, Meta = (Categories = "InputTag"))
-	FGameplayTag InputTag; //@TODO: does not work for now
+	FGameplayTag InputTag;
 };
 
 /**

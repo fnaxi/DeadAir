@@ -2,7 +2,21 @@
 
 
 #include "DeadAirModule.h"
+
+#include "DevWatermark.h"
 #include "Modules/ModuleManager.h"
 
-IMPLEMENT_PRIMARY_GAME_MODULE( FDefaultGameModuleImpl, DeadAir, "DeadAir" );
+void FDeadAirModule::StartupModule()
+{
+	if (FDevWatermarkModule* WatermarkModule = FModuleManager::Get().LoadModulePtr<FDevWatermarkModule>(TEXT("DevWatermark")))
+	{
+		WatermarkModule->SetBuildName(BUILD_NAME);
+	}
+}
+
+void FDeadAirModule::ShutdownModule()
+{
+}
+
+IMPLEMENT_PRIMARY_GAME_MODULE( FDeadAirModule, DeadAir, "DeadAir" );
 

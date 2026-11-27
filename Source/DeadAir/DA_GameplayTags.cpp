@@ -3,6 +3,7 @@
 
 #include "DA_GameplayTags.h"
 
+#include "DA_LogChannels.h"
 #include "Engine/EngineTypes.h"
 #include "GameplayTagsManager.h"
 
@@ -36,7 +37,7 @@ namespace DeadAirGameplayTags
 			{
 				if (TestTag.ToString().Contains(TagString))
 				{
-					UE_LOG(LogTemp, Display, TEXT("Could not find exact match for tag [%s] but found partial match on tag [%s]."), *TagString, *TestTag.ToString());
+					UE_LOG(X_DeadAir, Display, TEXT("Could not find exact match for tag [%s] but found partial match on tag [%s]."), *TagString, *TestTag.ToString());
 					Tag = TestTag;
 					break;
 				}

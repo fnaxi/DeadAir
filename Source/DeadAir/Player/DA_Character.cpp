@@ -143,7 +143,7 @@ void ADA_Character::Input_Move(const FInputActionValue& InputValue)
 void ADA_Character::Input_LookMouse(const FInputActionValue& InputValue)
 {
 	const FVector2D LookInput = InputValue.Get<FVector2D>();
-	constexpr float LookSensitivity = 0.25f;
+	constexpr float LookSensitivity = 0.2f;
 	
 	if (LookInput.X != 0.0f)
 	{

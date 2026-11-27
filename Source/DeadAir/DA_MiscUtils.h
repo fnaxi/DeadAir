@@ -15,3 +15,9 @@
 		GEngine->AddOnScreenDebugMessage(-1, TimeToDisplay, Color, Message, ##__VA_ARGS__);
 
 #define DA_LOCTEXT(StringID) LOCTEXT(StringID, StringID)
+
+class FDA_MiscUtils
+{
+public:
+	FORCEINLINE static bool AreCoordinatesValid(const FIntPoint Point) { return Point.X >= 0 && Point.Y >= 0; }
+};

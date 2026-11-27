@@ -5,6 +5,7 @@
 
 #include "DA_InventoryItemDefinition.h"
 #include "DA_LogChannels.h"
+#include "DA_MiscUtils.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Inventory/DA_InventoryItem.h"
@@ -109,20 +110,20 @@ FIntPoint UDA_InventoryComponent::GetFreeCellThatFitsItem(TArray<FIntPoint> cons
 
 bool UDA_InventoryComponent::AddItem(UDA_InventoryItem* Item)
 {
-	if (AreCoordinatesValid(Item->GetStartCoordinates())) //@TODO: check that cell is free
+	if (FDA_MiscUtils::AreCoordinatesValid(Item->GetStartCoordinates())) //@TODO: check that cell is free
 	{
 		Items.Add(Item);
-		UE_LOG(X_Inventory, Verbose, TEXT("%s: Added \"%s\" item"), *GetOwner()->GetName(), *Item->GetItemName().ToString())
+		UE_LOG(X_Inventory, Verbose, TEXT("%s: Added \"%s\" item"), *GetOwner()->GetName(), *Item->GetName())
 	
 		NotifyInventoryUpdated();
 		return true;
 	}
 	
-	UE_LOG(X_Inventory, Log, TEXT("%s: Can't add \"%s\" item!"), *GetOwner()->GetName(), *Item->GetItemName().ToString())
+	UE_LOG(X_Inventory, Log, TEXT("%s: Can't add \"%s\" item!"), *GetOwner()->GetName(), *Item->GetName())
 	return false;
 }
 
-void UDA_InventoryComponent::AddNewItemByName(const FString& ItemName)
+void UDA_InventoryComponent::AddNewItemByName(const FName& ItemName)
 {
 	const FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
 	const IAssetRegistry& AssetRegistry = AssetRegistryModule.Get();
@@ -137,7 +138,7 @@ void UDA_InventoryComponent::AddNewItemByName(const FString& ItemName)
 	UDA_InventoryItemDefinition* ItemDefinition = nullptr;
 	for (const FAssetData& AssetData : FoundAssets)
 	{
-		if (AssetData.AssetName.ToString() == ItemName)
+		if (AssetData.AssetName.IsEqual(ItemName, ENameCase::IgnoreCase))
 		{
 			ItemDefinition = Cast<UDA_InventoryItemDefinition>(AssetData.GetAsset());
 			break;
@@ -146,7 +147,7 @@ void UDA_InventoryComponent::AddNewItemByName(const FString& ItemName)
 
 	if (!IsValid(ItemDefinition))
 	{
-		UE_LOG(X_Inventory, Warning, TEXT("%s: Can't find item definition with name: %s!"), *GetName(), *ItemName);
+		UE_LOG(X_Inventory, Warning, TEXT("%s: Can't find item definition with name: %s!"), *GetOwner()->GetName(), *ItemName.ToString());
 		return;
 	}
 
@@ -159,16 +160,21 @@ bool UDA_InventoryComponent::AddNewItem(UDA_InventoryItemDefinition* Definition,
 	if (Item == nullptr) return false;
 	
 	const FIntPoint Coordinates = GetFreeCellThatFitsItem(Item->GetSizeInCells());
+	if (Coordinates == FIntPoint(-1))
+	{
+		return false;
+	}
+	
 	Item->SetStartCoordinates(Coordinates);
-
 	return AddItem(Item);
 }
 
 bool UDA_InventoryComponent::RemoveItem(UDA_InventoryItem* Item)
 {
 	Items.Remove(Item);
-	UE_LOG(X_Inventory, Verbose, TEXT("%s: Removed \"%s\" item"), *GetOwner()->GetName(), *Item->GetItemName().ToString())
+	UE_LOG(X_Inventory, Verbose, TEXT("%s: Removed \"%s'\" item"), *GetOwner()->GetName(), *Item->GetName())
 	
+	NotifyInventoryUpdated();
 	return true;
 }
 
@@ -181,14 +187,14 @@ bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIn
 		if (DoesItemFit(Item->GetSizeInCells(), Destination, Item))
 		{
 			Item->SetStartCoordinates(Destination);
-			UE_LOG(X_Inventory, Log, TEXT("%s: Moved \"%s\" item to %s coordinates"), *GetOwner()->GetName(), *Item->GetItemName().ToString(), *Destination.ToString())
+			UE_LOG(X_Inventory, Log, TEXT("%s: Moved \"%s\" item to %s coordinates"), *GetOwner()->GetName(), *Item->GetName(), *Destination.ToString())
 			
 			NotifyInventoryUpdated();
 			return true;
 		}
 	}
 
-	UE_LOG(X_Inventory, Log, TEXT("%s: Item \"%s\" can't be moved to %s coordinates!"), *GetOwner()->GetName(), *InItem->GetItemName().ToString(), *Destination.ToString())
+	UE_LOG(X_Inventory, Log, TEXT("%s: Item \"%s\" can't be moved to %s coordinates!"), *GetOwner()->GetName(), *InItem->GetName(), *Destination.ToString())
 	return false;
 }
 

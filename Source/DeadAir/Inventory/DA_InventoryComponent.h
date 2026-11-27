@@ -75,18 +75,11 @@ public:
 	//@TODO: FindItemAtCoordinates
 
 	/**
-	 * Adds an item instance to the inventory.
-	 *
-	 * @param	Item			Item to add to the inventory.
-	 * @return True, if the item is added to the inventory. False otherwise.
-	 */
-	bool AddItem(UDA_InventoryItem* Item);
-
-	/**
 	 * Adds an item to the inventory using a name of the data asset.
+	 * 
 	 * @param	ItemName		Name of the data asset.
 	 */
-	void AddNewItemByName(const FString& ItemName); //@TODO: Quantity
+	void AddNewItemByName(const FName& ItemName); //@TODO: Quantity
 	
 	/**
 	 * Adds a new item instance to the inventory.
@@ -108,7 +101,7 @@ public:
 	bool RemoveItem(UDA_InventoryItem* Item);
 	
 	/**
-	 * Moves an existing item from to the specified grid coordinates.
+	 * Moves an existing item to the specified grid coordinates.
 	 *
 	 * @param	InItem			Source slot data.
 	 * @param	Destination		Destination grid cell coordinates.
@@ -144,6 +137,14 @@ private:
 	/** Holds stored items and their grid coordinates. */
 	UPROPERTY()
 	TArray< TObjectPtr<UDA_InventoryItem> > Items;
+
+	/**
+	 * Adds an item instance to the inventory.
+	 *
+	 * @param	Item			Item to add to the inventory.
+	 * @return True, if the item is added to the inventory. False otherwise.
+	 */
+	bool AddItem(UDA_InventoryItem* Item);
 	
 	/**
 	 * Creates an item instance from the specified item class.
@@ -152,5 +153,3 @@ private:
 	 */
 	UDA_InventoryItem* CreateItem(UDA_InventoryItemDefinition* Definition);
 };
-
-inline bool AreCoordinatesValid(const FIntPoint Point) { return Point.X >= 0 && Point.Y >= 0; }

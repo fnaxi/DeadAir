@@ -6,13 +6,20 @@
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Inventory/DA_InventoryItem.h"
+#include "UserInterface/DA_UIManagerSubsystem.h"
 
 void UDA_InventoryItemWidgetBase::InitializeSlot(UDA_InventoryItem* InItem, const float InSize)
 {
 	Item = InItem;
 
 	SetSlotSize(InSize);
-	ChangeIcon(Item->GetAtlasCoordinates(), Item->GetSize());
+	if (UGameInstance* GameInstance = GetGameInstance())
+	{
+		if (UDA_UIManagerSubsystem* UIManager = GameInstance->GetSubsystem<UDA_UIManagerSubsystem>())
+		{
+			UIManager->UpdateImageAtlasCoordinates(Icon, Item->GetAtlasCoordinates(), Item->GetSize());
+		}
+	}
 }
 
 void UDA_InventoryItemWidgetBase::SetSlotSize(const float Size) const
@@ -21,21 +28,5 @@ void UDA_InventoryItemWidgetBase::SetSlotSize(const float Size) const
 
 	Box->SetWidthOverride(NewSize.X);
 	Box->SetHeightOverride(NewSize.Y);
-}
-
-void UDA_InventoryItemWidgetBase::ChangeIcon(const FIntPoint& Coordinates, const FIntPoint& Size)
-{
-	UMaterialInterface* BaseMaterial = Cast<UMaterialInterface>(Icon->GetBrush().GetResourceObject());
-	if (!ensure(BaseMaterial)) return;
-	
-	UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
-	if (DynamicMaterial == nullptr) return;
-
-	DynamicMaterial->SetScalarParameterValue(FName("Begin X"),	Coordinates.X);
-	DynamicMaterial->SetScalarParameterValue(FName("Begin Y"),	Coordinates.Y);
-	DynamicMaterial->SetScalarParameterValue(FName("Width"),	Size.X);
-	DynamicMaterial->SetScalarParameterValue(FName("Height"),	Size.Y);
-	
-	Icon->SetBrushFromMaterial(DynamicMaterial);
 }
 
