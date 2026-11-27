@@ -26,7 +26,5 @@ void UDA_UIManagerSubsystem::UpdateImageAtlasCoordinates(UImage* Image, const FI
 	DynamicMaterial->SetScalarParameterValue(FName("Begin Y"),	Coordinates.Y);
 	DynamicMaterial->SetScalarParameterValue(FName("Width"),	Size.X);
 	DynamicMaterial->SetScalarParameterValue(FName("Height"),	Size.Y);
-	
-	Image->SetBrushFromMaterial(DynamicMaterial);
 }
 

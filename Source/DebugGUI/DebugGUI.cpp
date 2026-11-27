@@ -125,7 +125,7 @@ void ADebugGUI::SetupImGuiStyle()
 
 	if (ImGuiStyle* Style = &ImGui::GetStyle())
 	{
-		Style->WindowRounding = 2.5f;
+		Style->WindowRounding = 5.0f;
 	}
 	
 	if (ImGuiIO* IO = &ImGui::GetIO())

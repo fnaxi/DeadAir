@@ -35,15 +35,14 @@ private:
 	FVector2D WatermarkSize = FVector2D::ZeroVector;
 	void UpdateWatermarkSize(const FString& Text);
 
+	bool bWatermarksAreSet = false;
+	EActiveTimerReturnType SetInitialWatermarkPositions(double InCurrentTime, float InDeltaTime);
 	EActiveTimerReturnType UpdateWatermarkPositions(double InCurrentTime, float InDeltaTime);
 	FVector2D GenerateNewWatermarkPosition(const FVector2D CanvasSize) const;
 	bool IsWatermarkOverlaps(FVector2D Position) const;
 
 	FString GetWatermarkText() const;
-	
+
 	FDelegateHandle OnViewportResizedHandle;
 	void OnViewportResized(FViewport* Viewport, uint32 Unused);
-	
-	FDelegateHandle OnWorldTickStartHandle;
-	void OnWorldTickStart(UWorld* World, ELevelTick TickType, float DeltaSeconds);
 };

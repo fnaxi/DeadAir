@@ -29,11 +29,12 @@ void UDevWatermarkWidget::NativeConstruct()
 	if (Settings.Get())
 	{
 		WatermarkPositions.SetNum(Settings->Num);
-		
+
+		UpdateWatermarkSize(GetWatermarkText());
+		InitialWatermarkTimer = TakeWidget()->RegisterActiveTimer(0.1f, FWidgetActiveTimerDelegate::CreateUObject(this, &UDevWatermarkWidget::SetInitialWatermarkPositions));
 		WatermarkTimer = TakeWidget()->RegisterActiveTimer(Settings->UpdateTime, FWidgetActiveTimerDelegate::CreateUObject(this, &UDevWatermarkWidget::UpdateWatermarkPositions));
 	}
-
-	OnWorldTickStartHandle = FWorldDelegates::OnWorldTickEnd.AddUObject(this, &UDevWatermarkWidget::OnWorldTickStart);
+	
 	OnViewportResizedHandle = FViewport::ViewportResizedEvent.AddUObject(this, &UDevWatermarkWidget::OnViewportResized);
 }
 
@@ -50,8 +51,8 @@ int32 UDevWatermarkWidget::NativePaint(const FPaintArgs& Args, const FGeometry& 
                                     FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	const int32 LayerID = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
-	
 	if (!Settings.Get()) return LayerID + 1;
+	
 	for (int32 i = 0; i < WatermarkPositions.Num(); ++i)
 	{
 		if (!WatermarkPositions.IsValidIndex(i))
@@ -59,11 +60,25 @@ int32 UDevWatermarkWidget::NativePaint(const FPaintArgs& Args, const FGeometry& 
 			UE_LOG(LogDevWatermark, Error, TEXT("Watermark with %i index is invalid!"), i)
 			continue;
 		}
+		
 		FPaintGeometry PaintGeometry = AllottedGeometry.ToPaintGeometry(WatermarkSize, FSlateLayoutTransform(WatermarkPositions[i]));
 		FSlateDrawElement::MakeText(OutDrawElements, LayerId, PaintGeometry, GetWatermarkText(), Settings->Font, ESlateDrawEffect::None, Settings->Color);
 	}
 	
 	return LayerID + 1;
+}
+
+EActiveTimerReturnType UDevWatermarkWidget::SetInitialWatermarkPositions(double InCurrentTime, float InDeltaTime)
+{
+	if (GetWorld()->GetFirstPlayerController() && GetCachedGeometry().GetLocalSize() != 0.0f)
+	{
+		UpdateWatermarkSize(GetWatermarkText());
+		UpdateWatermarkPositions(0.0, 0.0f);
+		bWatermarksAreSet = true;
+		
+		return EActiveTimerReturnType::Stop;
+	}
+	return EActiveTimerReturnType::Continue;
 }
 
 EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCurrentTime, float InDeltaTime)
@@ -75,7 +90,7 @@ EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCu
 		int32 Attempts = 0;
 		FVector2D NewPosition;
 		
-		constexpr int32 MaxAttempts = 10;
+		constexpr int32 MaxAttempts = 8;
 		while (Attempts < MaxAttempts)
 		{ 
 			Attempts++;
@@ -102,6 +117,8 @@ EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCu
 
 FVector2D UDevWatermarkWidget::GenerateNewWatermarkPosition(const FVector2D CanvasSize) const
 {
+	if (!Settings.Get()) return FVector2D();
+	
 	const float RandX = FMath::FRandRange(Settings->ClipX, CanvasSize.X - Settings->ClipX - WatermarkSize.X);
 	const float RandY = FMath::FRandRange(Settings->ClipY, CanvasSize.Y - Settings->ClipY - WatermarkSize.Y);
 	
@@ -130,8 +147,11 @@ bool UDevWatermarkWidget::IsWatermarkOverlaps(FVector2D Position) const
 
 FString UDevWatermarkWidget::GetWatermarkText() const
 {
-	const APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
-	if (!PlayerController || !PlayerController->PlayerState) return TEXT("");
+	const UWorld* World = GetWorld();
+	if (!World) return TEXT("invalid_id");
+	
+	const APlayerController* PlayerController = World->GetFirstPlayerController();
+	if (!PlayerController || !PlayerController->PlayerState) return TEXT("invalid_id");
 
 	const FString UserID = PlayerController->PlayerState->GetPlayerName();
 	const FString UserName = FPlatformProcess::UserName();
@@ -154,16 +174,8 @@ void UDevWatermarkWidget::UpdateWatermarkSize(const FString& Text)
 
 void UDevWatermarkWidget::OnViewportResized(FViewport* Viewport, uint32 Unused)
 {
-	UpdateWatermarkPositions(0.0f, 0.0f);
-}
-
-void UDevWatermarkWidget::OnWorldTickStart(UWorld* World, ELevelTick TickType, float DeltaSeconds)
-{
-	if (GetCachedGeometry().GetLocalSize().IsNearlyZero()) return;
+	if (!bWatermarksAreSet) return;
 	
-	UpdateWatermarkSize(GetWatermarkText());
 	UpdateWatermarkPositions(0.0f, 0.0f);
-
-	FWorldDelegates::OnWorldTickEnd.Remove(OnWorldTickStartHandle);
 }
 
