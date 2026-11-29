@@ -56,7 +56,7 @@ void ADA_WeaponBase::MakeHit(FHitResult& OutHitResult, const FVector& OutTraceSt
 	CollisionParams.bReturnPhysicalMaterial = true;
 	
 	GetWorld()->LineTraceSingleByChannel(OutHitResult, OutTraceStart, OutTraceEnd, ECC_Visibility, CollisionParams);
-	DrawDebugLine(GetWorld(), OutTraceStart, OutTraceEnd, FColor::Orange, false, 5.f, 0.f, 2.f);
+	DrawDebugLine(GetWorld(), OutTraceStart, OutTraceEnd, FColor::Orange, false, 5.f, 0.f, 1.25f);
 	if (OutHitResult.bBlockingHit)
 	{
 		DrawDebugSphere(GetWorld(), OutHitResult.Location, 5.0f, 12, FColor::Red, false, 3.5f);

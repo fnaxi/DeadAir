@@ -8,7 +8,6 @@
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Inventory/DA_InventoryItem.h"
-#include "UserInterface/Inventory/DA_InventoryItemWidget.h"
 #include "UserInterface/Inventory/DA_InventoryDraggedItemWidget.h"
 #include "UserInterface/Inventory/DA_InventoryGridWidget.h"
 #include "UserInterface/Inventory/DA_InventoryItem_DragDropOperation.h"
@@ -20,12 +19,6 @@ void UDA_InventoryCellWidget::InitializeCell(const FIntPoint& InCoordinates, UDA
 	check(Grid.IsValid());
 
 	CoordinatesText->SetText(FText::FromString(FString::Printf(TEXT("(%i;%i)"), Coordinates.X, Coordinates.Y)));
-
-	constexpr bool bUseDebugCoordinates = true;
-	if (!bUseDebugCoordinates)
-	{
-		CoordinatesText->SetVisibility(ESlateVisibility::Hidden);
-	}
 	
     SetCellSize(InSize);
     SetCellColor(DefaultCellColor);
@@ -103,7 +96,7 @@ bool UDA_InventoryCellWidget::NativeOnDrop(const FGeometry& InGeometry, const FD
 	{
 		if (!Inventory->MoveItem(Item, Item->GetCoordinatesFromHover(Coordinates)))
 		{
-			Inventory->NotifyInventoryUpdated(); //@TODO: Revisit this 
+			Inventory->NotifyInventoryUpdated();
 		}
 	}
 	

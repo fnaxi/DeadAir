@@ -85,7 +85,7 @@ void ADebugGUI::DrawGUI(const bool& bInputMode)
 	ImGui::Begin(
 		StringCast<ANSICHAR>(GetData(FString::Printf( TEXT("Debug GUI (Shift+X) (Application average %.3f ms/frame (%.1f FPS)###DebugGUI"),
 			1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate))).Get(),
-		nullptr, /*ImGuiWindowFlags_NoMove |*/ ImGuiWindowFlags_NoResize | /*ImGuiWindowFlags_AlwaysVerticalScrollbar |*/ ImGuiWindowFlags_NoSavedSettings);
+		nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings);
 	{
 		ImGui::BeginTabBar("Main");
 		

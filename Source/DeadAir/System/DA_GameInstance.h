@@ -13,4 +13,7 @@ UCLASS()
 class DEADAIR_API UDA_GameInstance : public UCommonGameInstance
 {
 	GENERATED_BODY()
+
+public:
+	virtual void Init() override;
 };
