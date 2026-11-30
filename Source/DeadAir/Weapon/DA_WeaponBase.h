@@ -57,12 +57,8 @@ protected:
 	/** Get info about start and end locations of the shoot trace. */
 	virtual bool GetTraceData(FVector& OutTraceStart, FVector& OutTraceEnd) const;
 	
-	/** Get a player controller that holds this weapon. */
+	/** Get a player controller that owns this weapon. */
 	APlayerController* GetPlayerController() const;
-	
-public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
 
 private:
 	FTimerHandle ShootTimerHandle;

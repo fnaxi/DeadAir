@@ -7,7 +7,7 @@ const UDA_InventoryItemFragment* UDA_InventoryItemDefinition::FindFragmentByClas
 {
 	if (FragmentClass != nullptr)
 	{
-		for (UDA_InventoryItemFragment* Fragment : Fragments)
+		for (const UDA_InventoryItemFragment* Fragment : Fragments)
 		{
 			if (Fragment && Fragment->IsA(FragmentClass))
 			{

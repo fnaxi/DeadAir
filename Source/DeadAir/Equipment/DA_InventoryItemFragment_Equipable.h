@@ -3,10 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "DA_InventoryItemDefinition.h"
+#include "Inventory/DA_InventoryItemDefinition.h"
 #include "DA_InventoryItemFragment_Equipable.generated.h"
-
-enum class EDA_EquipmentSlot : uint8;
 
 /**
  * 
@@ -18,8 +16,5 @@ class DEADAIR_API UDA_InventoryItemFragment_Equipable : public UDA_InventoryItem
 
 public:
 	UPROPERTY(EditDefaultsOnly)
-	EDA_EquipmentSlot Slot;
-
-	// @TODO: Revisit this
-	// TObjectPtr<class UDA_EquipmentDefinition> EquipmentDefinition;
+	TObjectPtr<class UDA_EquipmentDefinition> EquipmentDefinition;
 };

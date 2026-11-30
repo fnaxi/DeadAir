@@ -25,10 +25,6 @@ public:
 	/** Reset all grid cells to their default color. */
 	void ResetCellsToDefaultColor();
 
-	void ChangeItemsLayer(int32 Layer);
-	
-	virtual void NativeOnInitialized() override;
-	
 	FORCEINLINE TArray<TObjectPtr<UDA_InventoryCellWidget>> GetCellWidgets() const { return CellWidgets; }
 	FORCEINLINE TArray<TObjectPtr<UDA_InventoryItemWidget>> GetItemWidgets() const { return ItemWidgets; }
 	
@@ -42,6 +38,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UDA_InventoryItemWidget> ItemWidgetClass;
 
+	virtual void NativeOnInitialized() override;
+	
 private:
 	UPROPERTY()
 	TArray<TObjectPtr<UDA_InventoryCellWidget>> CellWidgets;
@@ -52,13 +50,15 @@ private:
 	UPROPERTY()
 	TWeakObjectPtr<UDA_InventoryComponent> Inventory;
 	
+	void UpdateItems();
+	
 	void CreateCells();
 	void CreateItems();
+
+	void ChangeItemsLayer(int32 Layer);
 	
 	void OnCellCreated(UDA_InventoryCellWidget* Widget) const;
 	
 	void OnItemCreated(UDA_InventoryItemWidget* Widget) const;
 	void OnItemRemoved(UDA_InventoryItemWidget* Widget) const;
-	
-	void OnInventoryUpdated();
 };

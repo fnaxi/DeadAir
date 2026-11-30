@@ -12,8 +12,10 @@ void UDA_InventoryWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 
-	ENSURE_KISMET(!CloseInventoryInputAction.IsNull());
-	RegisterUIActionBinding(FBindUIActionArgs(CloseInventoryInputAction, true, FSimpleDelegate::CreateUObject(this, &ThisClass::CloseInventory)));
+	ENSURE_KISMET(!CloseInventoryInputAction.IsNull())
+	{
+		RegisterUIActionBinding(FBindUIActionArgs(CloseInventoryInputAction, true, FSimpleDelegate::CreateUObject(this, &ThisClass::CloseInventory)));
+	}
 }
 
 void UDA_InventoryWidget::CloseInventory()

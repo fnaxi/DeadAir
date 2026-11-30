@@ -7,6 +7,7 @@
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
+#include "Inventory/DA_InventoryComponent.h"
 #include "Inventory/DA_InventoryItem.h"
 #include "UserInterface/Inventory/DA_InventoryDraggedItemWidget.h"
 #include "UserInterface/Inventory/DA_InventoryGridWidget.h"
@@ -15,6 +16,7 @@
 void UDA_InventoryCellWidget::InitializeCell(const FIntPoint& InCoordinates, UDA_InventoryGridWidget* InGrid, const float InSize)
 {
 	Coordinates = InCoordinates;
+	
 	Grid = InGrid;
 	check(Grid.IsValid());
 
@@ -44,8 +46,9 @@ void UDA_InventoryCellWidget::NativeOnDragEnter(const FGeometry& InGeometry, con
 	Grid->ResetCellsToDefaultColor();
 	
 	const UDA_InventoryDraggedItemWidget* DraggedSlot = CastChecked<UDA_InventoryDraggedItemWidget>(InOperation->DefaultDragVisual);
-
 	const UDA_InventoryItem* Item = DraggedSlot->GetItem();
+	check(Item);
+	
 	for (const FIntPoint& Element : Item->GetSizeInCells())
 	{
 		FIntPoint TargetCoordinates = Item->GetCoordinatesFromHover(Coordinates);
@@ -54,7 +57,7 @@ void UDA_InventoryCellWidget::NativeOnDragEnter(const FGeometry& InGeometry, con
 		const int32 Index = Grid->GetCellIndex(TargetCell);
 		if (Index >= 0 && Index < Grid->GetCellWidgets().Num()) // Only change cell color if its within grid boundaries
 		{
-			if (Item->GetOwnerInventory()->DoesItemFit(Item->GetSizeInCells(), TargetCoordinates, Item))
+			if (Item->OwnerInventory->DoesItemFit(Item->GetSizeInCells(), TargetCoordinates, Item))
 			{
 				Grid->GetCellWidgets()[Index]->SetCellColor(ValidCellPlacementColor);
 				UE_LOG(X_Inventory, VeryVerbose, TEXT("Item fits in %s coordinates"), *Element.ToString())
@@ -90,16 +93,11 @@ bool UDA_InventoryCellWidget::NativeOnDrop(const FGeometry& InGeometry, const FD
 	
 	const UDA_InventoryDraggedItemWidget* DraggedWidget = CastChecked<UDA_InventoryDraggedItemWidget>(InOperation->DefaultDragVisual);
 	const UDA_InventoryItem* Item = DraggedWidget->GetItem();
+	check(Item);
 
-	UDA_InventoryComponent* Inventory = Item->GetOwnerInventory();
-	if (ensure(Inventory != nullptr))
-	{
-		if (!Inventory->MoveItem(Item, Item->GetCoordinatesFromHover(Coordinates)))
-		{
-			Inventory->NotifyInventoryUpdated();
-		}
-	}
+	UDA_InventoryComponent* Inventory = Item->OwnerInventory.Get();
+	check(Inventory);
 	
-	return true;
+	return Inventory->MoveItem(Item, Item->GetCoordinatesFromHover(Coordinates));
 }
 

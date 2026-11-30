@@ -33,10 +33,6 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	/** If set, this table is used to look up tag relationships for activate and cancel. */
-	// UPROPERTY()
-	// @TODO: TObjectPtr<UDA_AbilityTagRelationshipMapping> TagRelationshipMapping;
-
 	/** Handles to abilities that had their input pressed this frame. */
 	TArray<FGameplayAbilitySpecHandle> InputPressedSpecHandles;
 

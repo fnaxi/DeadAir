@@ -21,7 +21,22 @@ void UDA_InventoryComponent::BeginPlay()
 	Super::BeginPlay();
 }
 
-bool UDA_InventoryComponent::IsWithinBoundaries(const FIntPoint& Coordinates) const
+void UDA_InventoryComponent::PostInitProperties()
+{
+	Super::PostInitProperties();
+	
+	Items.Empty();
+	Cells.Empty();
+	for (int32 Y = 0; Y < GridSize.Y; Y++)
+	{
+		for (int32 X = 0; X < GridSize.X; X++)
+		{
+			Cells.Add(FIntPoint(X, Y));
+		}
+	}
+}
+
+bool UDA_InventoryComponent::IsWithinGrid(const FIntPoint& Coordinates) const
 {
 	if (Coordinates.X >= 0 && Coordinates.Y >= 0 && Coordinates.X < GridSize.X && Coordinates.Y < GridSize.Y)
 	{
@@ -31,25 +46,9 @@ bool UDA_InventoryComponent::IsWithinBoundaries(const FIntPoint& Coordinates) co
 	return false;
 }
 
-void UDA_InventoryComponent::Initialize()
-{
-	Items.Empty();
-	
-	Cells.Empty();
-	for (int32 Y = 0; Y < GridSize.Y; Y++)
-	{
-		for (int32 X = 0; X < GridSize.X; X++)
-		{
-			Cells.Add(FIntPoint(X, Y));
-		}
-	}
-
-	UE_LOG(X_Inventory, Log, TEXT("%s: Initialized inventory"), *GetOwner()->GetName())
-}
-
 bool UDA_InventoryComponent::IsFree(const FIntPoint& Coordinates, const UDA_InventoryItem* ItemToIgnore) const
 {
-	if (!IsWithinBoundaries(Coordinates))
+	if (!IsWithinGrid(Coordinates))
 	{
 		// The cell at these coordinates is outside the grid
 		return false;
@@ -57,7 +56,7 @@ bool UDA_InventoryComponent::IsFree(const FIntPoint& Coordinates, const UDA_Inve
 
 	for (const UDA_InventoryItem* Item : GetItems())
 	{
-		if (ItemToIgnore && Item == ItemToIgnore) continue;
+		if ((ItemToIgnore && Item == ItemToIgnore) || !Item->IsInGrid()) continue;
 		
 		for (const FIntPoint& Cell : Item->GetSizeInCells())
 		{
@@ -75,7 +74,7 @@ bool UDA_InventoryComponent::IsFree(const FIntPoint& Coordinates, const UDA_Inve
 
 bool UDA_InventoryComponent::DoesItemFit(TArray<FIntPoint> const& SizeInCells, const FIntPoint& Coordinates, const UDA_InventoryItem* ItemToIgnore) const
 {
-	for (const FIntPoint& Cell : SizeInCells)
+	for (const FIntPoint& Cell : SizeInCells) //@TODO: Grow the grid if we can't fit the item and stretch it to default size back if needed the time we open inventory again
 	{
 		const FIntPoint TargetCell = Coordinates + Cell;
 		if (!IsFree(TargetCell, ItemToIgnore)) 
@@ -110,7 +109,7 @@ FIntPoint UDA_InventoryComponent::GetFreeCellThatFitsItem(TArray<FIntPoint> cons
 
 bool UDA_InventoryComponent::AddItem(UDA_InventoryItem* Item)
 {
-	if (FDA_MiscUtils::AreCoordinatesValid(Item->GetStartCoordinates())) //@TODO: check that cell is free
+	if (IsWithinGrid(Item->GetStartCoordinates())) //@TODO: check that cell is free
 	{
 		Items.Add(Item);
 		UE_LOG(X_Inventory, Verbose, TEXT("%s: Added \"%s\" item"), *GetOwner()->GetName(), *Item->GetName())
@@ -166,6 +165,7 @@ bool UDA_InventoryComponent::AddNewItem(UDA_InventoryItemDefinition* Definition,
 	}
 	
 	Item->SetStartCoordinates(Coordinates);
+	
 	return AddItem(Item);
 }
 
@@ -179,12 +179,12 @@ bool UDA_InventoryComponent::RemoveItem(UDA_InventoryItem* Item)
 }
 
 bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIntPoint& Destination)
-{	
+{
 	for (UDA_InventoryItem* Item : Items)
 	{
-		if (Item != InItem) continue; //@TODO: Predicate?
-		
-		if (DoesItemFit(Item->GetSizeInCells(), Destination, Item))
+		if (Item != InItem) continue;
+
+		if (Destination == INDEX_NONE || DoesItemFit(Item->GetSizeInCells(), Destination, Item))
 		{
 			Item->SetStartCoordinates(Destination);
 			UE_LOG(X_Inventory, Log, TEXT("%s: Moved \"%s\" item to %s coordinates"), *GetOwner()->GetName(), *Item->GetName(), *Destination.ToString())
@@ -200,21 +200,26 @@ bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIn
 
 UDA_InventoryItem* UDA_InventoryComponent::CreateItem(UDA_InventoryItemDefinition* Definition)
 {
-	if (!ensure(Definition && Definition->ItemClass)) return nullptr;
+	check(Definition && Definition->ItemClass);
 	
 	UDA_InventoryItem* Item = NewObject<UDA_InventoryItem>(GetOwner(), Definition->ItemClass);
-	if (Item != nullptr)
-	{
-		Item->SetOwningInventory(this);
-		Item->SetDefinition(Definition);
-	}
+	check(Item);
+
+	Item->OwnerInventory = this;
+	Item->SetDefinition(Definition);
 	
 	return Item;
 }
 
 void UDA_InventoryComponent::NotifyInventoryUpdated()
 {
-	OnInventoryUpdated.Broadcast();
+	OnUpdated.Broadcast();
+
+	for (UDA_InventoryItem* Item : Items)
+	{
+		Item->PrintDebugInfo();
+	}
+	
 	UE_LOG(X_Inventory, Verbose, TEXT("%s: Inventory was updated"), *GetOwner()->GetName())
 }
 

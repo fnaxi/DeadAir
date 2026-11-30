@@ -30,16 +30,3 @@ void UDA_CheatManager::XForceInventoryUpdate()
 	}
 }
 
-void UDA_CheatManager::XPrintInventoryContent()
-{
-	if (const ADA_Character* Character = Cast<ADA_Character>(GetOuterAPlayerController()->GetPawn()))
-	{
-		if (UDA_InventoryComponent* InventoryComponent = Character->GetComponentByClass<UDA_InventoryComponent>())
-		{
-			for (UDA_InventoryItem* Item : InventoryComponent->GetItems())
-			{
-				DEBUG_MESSAGE(10.0f, FColor::Yellow, *Item->GetName())
-			}
-		}
-	}
-}

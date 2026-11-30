@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "DA_InventoryItemTooltip.generated.h"
+#include "DA_InventoryItemTooltipWidget.generated.h"
 
 /**
  * 
  */
 UCLASS(Abstract)
-class DEADAIR_API UDA_InventoryItemTooltip : public UUserWidget
+class DEADAIR_API UDA_InventoryItemTooltipWidget : public UUserWidget
 {
 	GENERATED_BODY()
 

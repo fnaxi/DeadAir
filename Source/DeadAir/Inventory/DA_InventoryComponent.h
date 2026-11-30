@@ -18,16 +18,18 @@ UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class DEADAIR_API UDA_InventoryComponent : public UActorComponent
 {
 	GENERATED_BODY()
+	
+	friend class UDA_CheatManager;
 
 public:
 	// Sets default values
 	UDA_InventoryComponent();
 
 	/** Called when inventory changes (item added, removed, moved, etc.). */
-	FDA_OnInventoryUpdatedSignature OnInventoryUpdated;
+	FDA_OnInventoryUpdatedSignature OnUpdated;
 
 	/** Initializes inventory cells basing on grid size. */
-	void Initialize();
+	virtual void PostInitProperties() override;
 	
 	/**
 	 * Checks whether the specified coordinates are inside the grid.
@@ -35,7 +37,7 @@ public:
 	 * @param	Coordinates		Grid cell coordinates.
 	 * @return True, if the coordinates are inside the grid.
 	 */
-	bool IsWithinBoundaries(const FIntPoint& Coordinates) const;
+	bool IsWithinGrid(const FIntPoint& Coordinates) const;
 
 	/**
 	 * Checks whether a specific grid cell is free to use.
@@ -109,9 +111,6 @@ public:
 	 */
 	bool MoveItem(const UDA_InventoryItem* InItem, const FIntPoint& Destination);
 
-	/** Notifies all listeners that the inventory has been updated. */
-	void NotifyInventoryUpdated();
-
 	FORCEINLINE TArray<FIntPoint> GetCells() const { return Cells; }
 	FORCEINLINE TArray<UDA_InventoryItem*> GetItems() const { return Items; }
 
@@ -120,12 +119,12 @@ public:
 
 protected:
 	/** How big is this grid in columns and rows (X=Columns, Y=Rows). */
-	UPROPERTY(EditDefaultsOnly)
-	FIntPoint GridSize = FIntPoint(10, 10);
+	UPROPERTY(VisibleDefaultsOnly)
+	FIntPoint GridSize = FIntPoint(10, 13);
 
 	/** Size of the cell in pixels. */
-	UPROPERTY(EditDefaultsOnly)
-	float CellSize = 70.f;
+	UPROPERTY(VisibleDefaultsOnly)
+	float CellSize = 65.f;
 	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -136,7 +135,7 @@ private:
 	
 	/** Holds stored items and their grid coordinates. */
 	UPROPERTY()
-	TArray< TObjectPtr<UDA_InventoryItem> > Items;
+	TArray<TObjectPtr<UDA_InventoryItem>> Items;
 
 	/**
 	 * Adds an item instance to the inventory.
@@ -145,6 +144,9 @@ private:
 	 * @return True, if the item is added to the inventory. False otherwise.
 	 */
 	bool AddItem(UDA_InventoryItem* Item);
+
+	/** Notifies all listeners that the inventory has been updated. */
+	void NotifyInventoryUpdated();
 	
 	/**
 	 * Creates an item instance from the specified item class.

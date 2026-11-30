@@ -6,25 +6,26 @@
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Inventory/DA_InventoryItem.h"
+#include "Inventory/DA_InventoryItemDefinition.h"
 #include "UserInterface/DA_UIManagerSubsystem.h"
 
-void UDA_InventoryItemWidgetBase::InitializeSlot(UDA_InventoryItem* InItem, const float InSize)
+void UDA_InventoryItemWidgetBase::InitializeSlot(UDA_InventoryItem* InItem, const float InCellSize)
 {
 	Item = InItem;
 
-	SetSlotSize(InSize);
-	if (UGameInstance* GameInstance = GetGameInstance())
+	SetSlotSize(InCellSize);
+	if (const UGameInstance* GameInstance = GetGameInstance())
 	{
 		if (UDA_UIManagerSubsystem* UIManager = GameInstance->GetSubsystem<UDA_UIManagerSubsystem>())
 		{
-			UIManager->UpdateImageAtlasCoordinates(Icon, Item->GetAtlasCoordinates(), Item->GetSize());
+			UIManager->UpdateImageAtlasCoordinates(Icon, Item->GetDefinition()->AtlasCoordinates, Item->GetDefinition()->Size);
 		}
 	}
 }
 
 void UDA_InventoryItemWidgetBase::SetSlotSize(const float Size) const
 {
-	const FVector2D NewSize = FVector2D(Item->GetSize().X * Size, Item->GetSize().Y * Size);
+	const FVector2D NewSize = FVector2D(Item->GetDefinition()->Size.X * Size, Item->GetDefinition()->Size.Y * Size);
 
 	Box->SetWidthOverride(NewSize.X);
 	Box->SetHeightOverride(NewSize.Y);

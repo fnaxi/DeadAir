@@ -3,15 +3,13 @@
 
 #include "DA_UIManagerSubsystem.h"
 
-#include "DA_MiscUtils.h"
 #include "Components/Image.h"
 
 void UDA_UIManagerSubsystem::UpdateImageAtlasCoordinates(UImage* Image, const FIntPoint& Coordinates, const FIntPoint& Size)
 {
-	check(Image && FDA_MiscUtils::AreCoordinatesValid(Coordinates))
+	check(Image);
 	
-	UMaterialInterface* BaseMaterial = Cast<UMaterialInterface>(Image->GetBrush().GetResourceObject());
-	if (!ensure(BaseMaterial)) return;
+	UMaterialInterface* BaseMaterial = CastChecked<UMaterialInterface>(Image->GetBrush().GetResourceObject());
 	
 	UMaterialInstanceDynamic* DynamicMaterial = Cast<UMaterialInstanceDynamic>(BaseMaterial);
 	if (!DynamicMaterial)
@@ -22,9 +20,9 @@ void UDA_UIManagerSubsystem::UpdateImageAtlasCoordinates(UImage* Image, const FI
 		Image->SetBrushFromMaterial(DynamicMaterial);
 	}
 	
-	DynamicMaterial->SetScalarParameterValue(FName("Begin X"),	Coordinates.X);
-	DynamicMaterial->SetScalarParameterValue(FName("Begin Y"),	Coordinates.Y);
-	DynamicMaterial->SetScalarParameterValue(FName("Width"),	Size.X);
-	DynamicMaterial->SetScalarParameterValue(FName("Height"),	Size.Y);
+	DynamicMaterial->SetScalarParameterValue(FName(TEXT("Start X")),	Coordinates.X);
+	DynamicMaterial->SetScalarParameterValue(FName(TEXT("Start Y")),	Coordinates.Y);
+	DynamicMaterial->SetScalarParameterValue(FName(TEXT("Width")),		Size.X);
+	DynamicMaterial->SetScalarParameterValue(FName(TEXT("Height")),		Size.Y);
 }
 

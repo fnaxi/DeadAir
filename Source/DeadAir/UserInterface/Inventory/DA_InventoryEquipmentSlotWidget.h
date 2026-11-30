@@ -23,8 +23,9 @@ protected:
 	TObjectPtr<class UImage> Icon;
 	
 	UPROPERTY(EditInstanceOnly)
-	EDA_EquipmentSlot EquipmentSlot;
-	
+	FGameplayTag EquipmentSlot;
+
+	virtual void NativeOnInitialized() override;
 	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 
 private:

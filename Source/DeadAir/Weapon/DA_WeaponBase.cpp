@@ -91,12 +91,6 @@ APlayerController* ADA_WeaponBase::GetPlayerController() const
 	return Character->GetController<APlayerController>();
 }
 
-// Called every frame
-void ADA_WeaponBase::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-}
-
 void ADA_WeaponBase::ResetAddons()
 {
 	check(Mesh);

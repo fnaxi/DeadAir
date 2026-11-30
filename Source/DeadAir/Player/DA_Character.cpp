@@ -34,13 +34,6 @@ ADA_Character::ADA_Character()
 	AbilitySystemComponent = CreateDefaultSubobject<UDA_AbilitySystemComponent>(TEXT("AbilitySystem"));
 }
 
-void ADA_Character::PostInitializeComponents()
-{
-	Super::PostInitializeComponents();
-
-	InventoryComponent->Initialize();
-}
-
 UAbilitySystemComponent* ADA_Character::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent.Get();
@@ -52,18 +45,21 @@ void ADA_Character::BeginPlay()
 	Super::BeginPlay();
 
 	AbilitySystemComponent->InitAbilityActorInfo(GetLocalViewingPlayerController(), this);
-
 	ENSURE_KISMET(AbilitySet)
-	AbilitySet->GiveToAbilitySystem(AbilitySystemComponent.Get(), nullptr);
-
-	FActorSpawnParameters SpawnParameters;
-	SpawnParameters.Owner = this;
+	{
+		AbilitySet->GiveToAbilitySystem(AbilitySystemComponent.Get(), nullptr);
+	}
 	
 	ENSURE_KISMET(WeaponClass)
-	Weapon = GetWorld()->SpawnActor<ADA_WeaponBase>(WeaponClass, SpawnParameters);
-	if (Weapon)
 	{
-		Weapon->AttachToComponent(Hand, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("s_lead_gun"));
+		FActorSpawnParameters SpawnParameters;
+		SpawnParameters.Owner = this;
+	
+		Weapon = GetWorld()->SpawnActor<ADA_WeaponBase>(WeaponClass, SpawnParameters);
+		if (Weapon)
+		{
+			Weapon->AttachToComponent(Hand, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("s_lead_gun"));
+		}
 	}
 }
 
@@ -81,8 +77,7 @@ void ADA_Character::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 	const APlayerController* PlayerController = GetController<APlayerController>();
 	check(PlayerController);
 
-	const ULocalPlayer* LocalPlayer = Cast<ULocalPlayer>(PlayerController->GetLocalPlayer());
-	check(LocalPlayer);
+	const ULocalPlayer* LocalPlayer = CastChecked<ULocalPlayer>(PlayerController->GetLocalPlayer());
 	
 	UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
 	check(Subsystem);
@@ -93,23 +88,24 @@ void ADA_Character::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 	if (ensureMsgf(EnhancedInput, TEXT("Unexpected Input Component class! The Gameplay Abilities will not be bound to their inputs. Change the input component to UDA_InputComponent or a subclass of it.")))
 	{
 		ENSURE_KISMET(InputConfig)
-		
-		// Add the key mappings that may have been set by the player
-		EnhancedInput->AddInputMappings(InputConfig, Subsystem);
+		{
+			// Add the key mappings that may have been set by the player
+			EnhancedInput->AddInputMappings(InputConfig, Subsystem);
 
-		// This is where we actually bind and input action to a gameplay tag, which means that Gameplay Ability Blueprints will
-		// be triggered directly by these input actions Triggered events. 
-		TArray<uint32> BindHandles;
-		EnhancedInput->BindAbilityActions(InputConfig, this, &ThisClass::Input_AbilityInputTagPressed, &ThisClass::Input_AbilityInputTagReleased, /*out*/ BindHandles);
+			// This is where we actually bind and input action to a gameplay tag, which means that Gameplay Ability Blueprints will
+			// be triggered directly by these input actions Triggered events. 
+			TArray<uint32> BindHandles;
+			EnhancedInput->BindAbilityActions(InputConfig, this, &ThisClass::Input_AbilityInputTagPressed, &ThisClass::Input_AbilityInputTagReleased, /*out*/ BindHandles);
 
-		EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Move, ETriggerEvent::Triggered, this, &ThisClass::Input_Move, false);
-		EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Look_Mouse, ETriggerEvent::Triggered, this, &ThisClass::Input_LookMouse, false);
-		EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Look_Stick, ETriggerEvent::Triggered, this, &ThisClass::Input_LookStick, false);
+			EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Move, ETriggerEvent::Triggered, this, &ThisClass::Input_Move, false);
+			EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Look_Mouse, ETriggerEvent::Triggered, this, &ThisClass::Input_LookMouse, false);
+			EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Look_Stick, ETriggerEvent::Triggered, this, &ThisClass::Input_LookStick, false);
 
-		//@TODO: Make jump an ability
-		EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Jump, ETriggerEvent::Started, this, &Super::Jump, false);
+			//@TODO: Make jump an ability
+			EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Jump, ETriggerEvent::Started, this, &Super::Jump, false);
 
-		EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Crouch, ETriggerEvent::Started, this, &ThisClass::Input_Crouch, false);
+			EnhancedInput->BindNativeAction(InputConfig, DeadAirGameplayTags::InputTag_Crouch, ETriggerEvent::Started, this, &ThisClass::Input_Crouch, false);
+		}
 	}
 }
 

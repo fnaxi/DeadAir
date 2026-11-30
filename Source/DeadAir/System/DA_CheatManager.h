@@ -20,7 +20,4 @@ public:
 	
 	UFUNCTION(Exec, BlueprintCallable, Category = "Cheat Manager")
 	void XForceInventoryUpdate();
-
-	UFUNCTION(Exec, BlueprintCallable, Category = "Cheat Manager")
-	void XPrintInventoryContent();
 };

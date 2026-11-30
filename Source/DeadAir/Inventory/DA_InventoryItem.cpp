@@ -3,6 +3,8 @@
 
 #include "Inventory/DA_InventoryItem.h"
 
+#include "DA_InventoryComponent.h"
+#include "DA_LogChannels.h"
 #include "Inventory/DA_InventoryItemDefinition.h"
 
 UDA_InventoryItem::UDA_InventoryItem(const FObjectInitializer& ObjectInitializer)
@@ -10,14 +12,9 @@ UDA_InventoryItem::UDA_InventoryItem(const FObjectInitializer& ObjectInitializer
 {
 }
 
-void UDA_InventoryItem::SetOwningInventory(UDA_InventoryComponent* InInventory)
-{
-	OwnerInventory = InInventory;
-}
-
 void UDA_InventoryItem::SetDefinition(UDA_InventoryItemDefinition* InDefinition)
 {
-	ensure(InDefinition);
+	check(InDefinition);
 	Definition = InDefinition;
 }
 
@@ -30,9 +27,9 @@ TArray<FIntPoint> UDA_InventoryItem::GetSizeInCells() const
 {
 	TArray<FIntPoint> ItemSize;
 
-	for (int32 X = 0; X < GetSize().X; X++)
+	for (int32 X = 0; X < Definition->Size.X; X++)
 	{
-		for (int32 Y = 0; Y < GetSize().Y; Y++)
+		for (int32 Y = 0; Y < Definition->Size.Y; Y++)
 		{
 			ItemSize.Add(FIntPoint(X, Y));
 		}
@@ -43,32 +40,7 @@ TArray<FIntPoint> UDA_InventoryItem::GetSizeInCells() const
 
 FIntPoint UDA_InventoryItem::GetCoordinatesFromHover(const FIntPoint& HoveredCoordinates) const
 {
-	return FIntPoint(HoveredCoordinates.X - ((GetSize().X - 1) / 2), HoveredCoordinates.Y - ((GetSize().Y - 1) / 2));
-}
-
-FText UDA_InventoryItem::GetItemName() const
-{
-	return Definition ? Definition->Name : FText::FromString(TEXT("SID_InvalidItemName"));
-}
-
-FText UDA_InventoryItem::GetItemDescription() const
-{
-	return Definition ? Definition->Description : FText::FromString(TEXT("SID_InvalidItemDescription"));
-}
-
-FIntPoint UDA_InventoryItem::GetSize() const
-{
-	return Definition ? Definition->Size : FIntPoint(1);
-}
-
-FIntPoint UDA_InventoryItem::GetAtlasCoordinates() const
-{
-	return Definition ? Definition->AtlasCoordinates : FIntPoint(1);
-}
-
-float UDA_InventoryItem::GetWeight() const
-{
-	return Definition ? Definition->Weight : 0.0f;
+	return FIntPoint(HoveredCoordinates.X - ((Definition->Size.X - 1) / 2), HoveredCoordinates.Y - ((Definition->Size.Y - 1) / 2));
 }
 
 const UDA_InventoryItemFragment* UDA_InventoryItem::FindFragmentByClass(const TSubclassOf<UDA_InventoryItemFragment> FragmentClass) const
@@ -79,5 +51,10 @@ const UDA_InventoryItemFragment* UDA_InventoryItem::FindFragmentByClass(const TS
 	}
 
 	return nullptr;
+}
+
+void UDA_InventoryItem::PrintDebugInfo() const
+{
+	UE_LOG(X_Inventory, VeryVerbose, TEXT("%s's items: %s (%s): Name/\"%s\" Size/%s IsInGrid/%s"), *OwnerInventory.Get()->GetOwner()->GetName(), *GetName(), *StartCoordinates.ToString(), *GetDefinition()->Name.ToString(), *GetDefinition()->Size.ToString(), (IsInGrid() ? TEXT("True") : TEXT("False")))
 }
 

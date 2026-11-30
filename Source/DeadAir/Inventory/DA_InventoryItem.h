@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "DA_InventoryComponent.h"
+#include "DA_InventoryItemDefinition.h"
 #include "DA_InventoryItem.generated.h"
 
 /**
@@ -17,17 +17,21 @@ class DEADAIR_API UDA_InventoryItem : public UObject
 public:
 	UDA_InventoryItem(const FObjectInitializer& ObjectInitializer);
 
-	UFUNCTION(BlueprintPure, Category=Inventory)
-	UDA_InventoryComponent* GetOwnerInventory() const { return OwnerInventory.Get(); }
+	/** Item's owning inventory component reference. */
+	UPROPERTY()
+	TWeakObjectPtr<class UDA_InventoryComponent> OwnerInventory;
 	
-	void SetOwningInventory(UDA_InventoryComponent* InInventory);
 	void SetDefinition(UDA_InventoryItemDefinition* InDefinition);
+	FORCEINLINE UDA_InventoryItemDefinition* GetDefinition() const { return Definition; };
 	
 	/** Stores the first cell coordinates (top-left cell of our item) where we stored this item in the grid. */
 	void SetStartCoordinates(const FIntPoint& Coordinates);
+	FORCEINLINE const FIntPoint& GetStartCoordinates() const { return StartCoordinates; }
 
-	//@TODO: revisit this
-	bool IsEquipped() const { return GetStartCoordinates() == INDEX_NONE; }
+	FIntPoint GetCoordinatesFromHover(const FIntPoint& HoveredCoordinates) const;
+
+	/** Check if item is inside the grid (we set StartCoordinates to INDEX_NONE if it's equipped for example). */
+	bool IsInGrid() const { return GetStartCoordinates() != INDEX_NONE; }
 
 	/**
 	 * Calculates how many cells are needed to store this item based on Size.
@@ -35,16 +39,7 @@ public:
 	 * @return An array of cell(s) coordinates relative to StartCoordinates.
 	 */
 	TArray<FIntPoint> GetSizeInCells() const;
-
-	FIntPoint GetCoordinatesFromHover(const FIntPoint& HoveredCoordinates) const;
-	FORCEINLINE const FIntPoint& GetStartCoordinates() const { return StartCoordinates; }
-
-	FText		GetItemName()			const;
-	FText		GetItemDescription()	const;
-	FIntPoint	GetSize()				const;
-	FIntPoint	GetAtlasCoordinates()	const;
-	float		GetWeight()				const;
-
+	
 	UFUNCTION(BlueprintCallable, BlueprintPure=false, meta=(DeterminesOutputType=FragmentClass))
 	const class UDA_InventoryItemFragment* FindFragmentByClass(TSubclassOf<UDA_InventoryItemFragment> FragmentClass) const;
 
@@ -52,15 +47,13 @@ public:
 	{
 		return (ResultClass*)FindFragmentByClass(ResultClass::StaticClass());
 	}
-	
-private:
-	/** Item's owning inventory component reference. */
-	UPROPERTY()
-	TWeakObjectPtr<UDA_InventoryComponent> OwnerInventory;
 
+	void PrintDebugInfo() const;
+
+private:
 	UPROPERTY()
 	TObjectPtr<UDA_InventoryItemDefinition> Definition;
 	
-	/** First grid cell (top-left corner of the item) coordinates where an empty space that can fit this item was found. */
+	/** Stores the first cell coordinates (top-left cell) where this item was stored in the grid. */
 	FIntPoint StartCoordinates;
 };

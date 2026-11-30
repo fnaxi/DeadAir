@@ -16,8 +16,7 @@ TOptional<FUIInputConfig> UDA_ActivatableWidget::GetDesiredInputConfig() const
 	case EDA_WidgetInputMode::Menu:
 		return FUIInputConfig(ECommonInputMode::Menu, EMouseCaptureMode::NoCapture);
 		
-	case EDA_WidgetInputMode::Default:
-	default:
+	case EDA_WidgetInputMode::Default: default:
 		return TOptional<FUIInputConfig>();
 	}
 }

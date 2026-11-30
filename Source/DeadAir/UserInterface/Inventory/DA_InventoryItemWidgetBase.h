@@ -15,7 +15,7 @@ class DEADAIR_API UDA_InventoryItemWidgetBase : public UCommonUserWidget
 	GENERATED_BODY()
 
 public:
-	virtual void InitializeSlot(class UDA_InventoryItem* InItem, const float InSize);
+	virtual void InitializeSlot(class UDA_InventoryItem* InItem, const float InCellSize);
 
 	FORCEINLINE	UDA_InventoryItem* GetItem() const { return Item.Get(); }
 	

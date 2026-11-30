@@ -22,8 +22,6 @@ class DEADAIR_API ADA_Character : public ACharacter, public IAbilitySystemInterf
 public:
 	// Sets default values for this character's properties
 	ADA_Character();
-
-	virtual void PostInitializeComponents() override;
 	
 	UFUNCTION(BlueprintCallable)
 	class UDA_AbilitySystemComponent* GetDeadAirAbilitySystemComponent() const { return AbilitySystemComponent; }

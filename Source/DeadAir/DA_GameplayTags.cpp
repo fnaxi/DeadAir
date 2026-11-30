@@ -23,6 +23,16 @@ namespace DeadAirGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Weapon_Fire,	"InputTag.Weapon.Fire");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Weapon_Aim,		"InputTag.Weapon.Aim");
 	
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Primary,		"Equipment.Primary");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Secondary,		"Equipment.Secondary");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Additional,	"Equipment.Additional");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Knife,			"Equipment.Knife");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Grenade,		"Equipment.Grenade");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Device,		"Equipment.Device");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_GasMask,		"Equipment.GasMask");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Outfit,		"Equipment.Outfit");
+	UE_DEFINE_GAMEPLAY_TAG(Equipment_Backpack,		"Equipment.Backpack");
+	
 	FGameplayTag FindTagByString(const FString& TagString, bool bMatchPartialString)
 	{
 		const UGameplayTagsManager& Manager = UGameplayTagsManager::Get();

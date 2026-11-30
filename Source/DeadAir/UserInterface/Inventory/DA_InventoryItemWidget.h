@@ -24,7 +24,7 @@ public:
 	
 protected:
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<class UDA_InventoryItemTooltip> TooltipClass;
+	TSubclassOf<class UDA_InventoryItemTooltipWidget> TooltipClass;
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class UDA_InventoryDraggedItemWidget> DraggedItemWidgetClass;
