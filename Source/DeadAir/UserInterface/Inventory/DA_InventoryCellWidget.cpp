@@ -48,12 +48,12 @@ void UDA_InventoryCellWidget::NativeOnDragEnter(const FGeometry& InGeometry, con
 	const UDA_InventoryDraggedItemWidget* DraggedSlot = CastChecked<UDA_InventoryDraggedItemWidget>(InOperation->DefaultDragVisual);
 	const UDA_InventoryItem* Item = DraggedSlot->GetItem();
 	check(Item);
-	
+
+	const FIntPoint TargetCoordinates = Item->GetCoordinatesFromHover(Coordinates);
 	for (const FIntPoint& Element : Item->GetSizeInCells())
 	{
-		FIntPoint TargetCoordinates = Item->GetCoordinatesFromHover(Coordinates);
 		FIntPoint TargetCell = Element + TargetCoordinates;
-		
+
 		const int32 Index = Grid->GetCellIndex(TargetCell);
 		if (Index >= 0 && Index < Grid->GetCellWidgets().Num()) // Only change cell color if its within grid boundaries
 		{

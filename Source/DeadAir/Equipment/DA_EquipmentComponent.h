@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Components/ActorComponent.h"
 #include "DA_EquipmentComponent.generated.h"
 
@@ -18,13 +19,12 @@ public:
 	// Sets default values for this component's properties
 	UDA_EquipmentComponent();
 
+	class UDA_InventoryItem* GetItem(FGameplayTag InTag);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	//@TODO: Equipment component
-	
-public:
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+private:
+	TMap<FGameplayTag, TObjectPtr<UDA_InventoryItem>> Equipment;
 };

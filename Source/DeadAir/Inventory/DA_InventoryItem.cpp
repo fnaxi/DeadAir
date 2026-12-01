@@ -18,11 +18,6 @@ void UDA_InventoryItem::SetDefinition(UDA_InventoryItemDefinition* InDefinition)
 	Definition = InDefinition;
 }
 
-void UDA_InventoryItem::SetStartCoordinates(const FIntPoint& Coordinates)
-{
-	StartCoordinates = Coordinates;
-}
-
 TArray<FIntPoint> UDA_InventoryItem::GetSizeInCells() const
 {
 	TArray<FIntPoint> ItemSize;

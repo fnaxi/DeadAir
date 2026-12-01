@@ -5,7 +5,6 @@
 
 #include "DA_InventoryItemDefinition.h"
 #include "DA_LogChannels.h"
-#include "DA_MiscUtils.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Inventory/DA_InventoryItem.h"
@@ -185,7 +184,7 @@ bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIn
 		if (Item != InItem) continue;
 
 		if (Destination == INDEX_NONE || DoesItemFit(Item->GetSizeInCells(), Destination, Item))
-		{
+		{		
 			Item->SetStartCoordinates(Destination);
 			UE_LOG(X_Inventory, Log, TEXT("%s: Moved \"%s\" item to %s coordinates"), *GetOwner()->GetName(), *Item->GetName(), *Destination.ToString())
 			

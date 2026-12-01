@@ -11,15 +11,15 @@ UDA_EquipmentComponent::UDA_EquipmentComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
+class UDA_InventoryItem* UDA_EquipmentComponent::GetItem(const FGameplayTag InTag)
+{
+	TObjectPtr<UDA_InventoryItem>* Item = Equipment.Find(InTag);
+	return Item ? *Item : nullptr;
+}
+
 // Called when the game starts
 void UDA_EquipmentComponent::BeginPlay()
 {
 	Super::BeginPlay();
-}
-
-// Called every frame
-void UDA_EquipmentComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 

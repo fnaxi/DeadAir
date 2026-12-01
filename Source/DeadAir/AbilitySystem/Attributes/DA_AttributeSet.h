@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AbilitySystemComponent.h"
 #include "AttributeSet.h"
 #include "DA_AttributeSet.generated.h"
 
@@ -30,4 +31,15 @@ UCLASS()
 class DEADAIR_API UDA_AttributeSet : public UAttributeSet
 {
 	GENERATED_BODY()
+
+public:
+	ATTRIBUTE_ACCESSORS(UDA_AttributeSet, Health)
+	ATTRIBUTE_ACCESSORS(UDA_AttributeSet, Stamina)
+	
+protected:
+	UPROPERTY(BlueprintReadOnly)
+	FGameplayAttributeData Health;
+	
+	UPROPERTY(BlueprintReadOnly)
+	FGameplayAttributeData Stamina;
 };

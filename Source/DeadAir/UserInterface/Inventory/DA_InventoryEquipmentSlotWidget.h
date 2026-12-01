@@ -25,9 +25,17 @@ protected:
 	UPROPERTY(EditInstanceOnly)
 	FGameplayTag EquipmentSlot;
 
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UDA_InventoryDraggedItemWidget> DraggedItemWidgetClass;
+
 	virtual void NativeOnInitialized() override;
+	
+	virtual void NativeOnDragDetected(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent, UDragDropOperation*& OutOperation) override;
+	virtual void NativeOnDragCancelled(const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	
 private:
 	UPROPERTY()
 	TWeakObjectPtr<UDA_InventoryItem> Item;

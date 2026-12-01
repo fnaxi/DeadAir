@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "DA_InventoryItemDefinition.h"
+#include "GameplayTagContainer.h"
 #include "DA_InventoryItem.generated.h"
 
 /**
@@ -24,9 +25,12 @@ public:
 	void SetDefinition(UDA_InventoryItemDefinition* InDefinition);
 	FORCEINLINE UDA_InventoryItemDefinition* GetDefinition() const { return Definition; };
 	
-	/** Stores the first cell coordinates (top-left cell of our item) where we stored this item in the grid. */
-	void SetStartCoordinates(const FIntPoint& Coordinates);
+	/** Stores the first cell coordinates (top-left cell of our item) where this item was stored in the grid. */
+	void SetStartCoordinates(const FIntPoint& Coordinates) { StartCoordinates = Coordinates; }
 	FORCEINLINE const FIntPoint& GetStartCoordinates() const { return StartCoordinates; }
+
+	void SetEquippedTag(const FGameplayTag InTag) { EquippedTag = InTag; }
+	FORCEINLINE FGameplayTag GetEquippedTag() const { return EquippedTag; }
 
 	FIntPoint GetCoordinatesFromHover(const FIntPoint& HoveredCoordinates) const;
 
@@ -56,4 +60,7 @@ private:
 	
 	/** Stores the first cell coordinates (top-left cell) where this item was stored in the grid. */
 	FIntPoint StartCoordinates;
+
+	/** Stores equipment slot if the item is equipped right now. */
+	FGameplayTag EquippedTag;
 };
