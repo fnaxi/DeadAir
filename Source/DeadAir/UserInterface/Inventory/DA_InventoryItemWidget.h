@@ -6,6 +6,8 @@
 #include "DA_InventoryItemWidgetBase.h"
 #include "DA_InventoryItemWidget.generated.h"
 
+enum class EDA_InventoryItemContextMenuAction : uint8;
+
 DECLARE_DELEGATE(FDA_OnSlotDragSignature)
 
 /**
@@ -15,16 +17,19 @@ UCLASS(Abstract)
 class DEADAIR_API UDA_InventoryItemWidget : public UDA_InventoryItemWidgetBase
 {
 	GENERATED_BODY()
-
+	
 public:
 	FDA_OnSlotDragSignature OnBeginDrag;
 	FDA_OnSlotDragSignature OnEndDrag;
 	
-	virtual void InitializeSlot(UDA_InventoryItem* InItem, const float InSize) override;
+	virtual void SetItem(UDA_InventoryItem* InItem, const float InSize) override;
 	
 protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class UDA_InventoryItemTooltipWidget> TooltipClass;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UDA_InventoryItemContextMenuWidget> ContextMenuClass;
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class UDA_InventoryDraggedItemWidget> DraggedItemWidgetClass;
@@ -34,4 +39,10 @@ protected:
 	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+
+private:
+	void OpenContextMenu(const FPointerEvent& MouseEvent);
+	void HandleContextActionChosen(EDA_InventoryItemContextMenuAction InAction);
+
+	TWeakPtr<IMenu> ActiveContextMenu;
 };

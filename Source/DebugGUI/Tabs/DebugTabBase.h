@@ -39,8 +39,11 @@ public:
 	virtual void OnTick();
 
 	FORCEINLINE FName GetTabName() const { return TabName; };
-
+	
 protected:
+	UPROPERTY()
+	TWeakObjectPtr<class ADA_Character> Player;
+	
 	UPROPERTY()
 	TWeakObjectPtr<class ADA_PlayerController> Controller;
 	
@@ -56,4 +59,7 @@ protected:
 	/** Draws a section to group debug info and utilities. */
 	static void BeginSection(const char* Name);
 	static void EndSection(const char* Name);
+
+private:
+	APawn* GetPlayerPawn() const;
 };

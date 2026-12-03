@@ -7,6 +7,7 @@
 #include "imgui.h"
 #include "ImGuiModule.h"
 #include "Tabs/DebugTabBase.h"
+#include "Tabs/SpawnDebugTab.h"
 #include "Tabs/ToolSettingsDebugTab.h"
 
 static TAutoConsoleVariable CVarShowDebugTool(
@@ -38,6 +39,7 @@ void ADebugGUI::BeginPlay()
 	FImGuiModule::Get().SetInputMode(false);
 
 	AddDebugTab<UToolSettingsDebugTab>();
+	AddDebugTab<USpawnDebugTab>();
 	
 	for (TObjectPtr Tab : Tabs)
 	{

@@ -9,7 +9,7 @@
 #include "Inventory/DA_InventoryItemDefinition.h"
 #include "UserInterface/DA_UIManagerSubsystem.h"
 
-void UDA_InventoryItemWidgetBase::InitializeSlot(UDA_InventoryItem* InItem, const float InCellSize)
+void UDA_InventoryItemWidgetBase::SetItem(UDA_InventoryItem* InItem, const float InCellSize)
 {
 	Item = InItem;
 

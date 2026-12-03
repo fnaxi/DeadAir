@@ -213,11 +213,6 @@ UDA_InventoryItem* UDA_InventoryComponent::CreateItem(UDA_InventoryItemDefinitio
 void UDA_InventoryComponent::NotifyInventoryUpdated()
 {
 	OnUpdated.Broadcast();
-
-	for (UDA_InventoryItem* Item : Items)
-	{
-		Item->PrintDebugInfo();
-	}
 	
 	UE_LOG(X_Inventory, Verbose, TEXT("%s: Inventory was updated"), *GetOwner()->GetName())
 }

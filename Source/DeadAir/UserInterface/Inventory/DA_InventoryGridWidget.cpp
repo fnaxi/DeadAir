@@ -105,7 +105,7 @@ void UDA_InventoryGridWidget::CreateItems()
 
 			ItemWidgets.Add(ItemWidget);
 		
-			ItemWidget->InitializeSlot(Item, Inventory->GetCellSize());
+			ItemWidget->SetItem(Item, Inventory->GetCellSize());
 			ItemWidget->OnBeginDrag.BindLambda( [this]() { ChangeItemsLayer(-1); } );
 			ItemWidget->OnEndDrag.BindLambda( [this]() { ChangeItemsLayer(1); } );
 		

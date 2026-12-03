@@ -29,9 +29,6 @@ public:
 	void SetStartCoordinates(const FIntPoint& Coordinates) { StartCoordinates = Coordinates; }
 	FORCEINLINE const FIntPoint& GetStartCoordinates() const { return StartCoordinates; }
 
-	void SetEquippedTag(const FGameplayTag InTag) { EquippedTag = InTag; }
-	FORCEINLINE FGameplayTag GetEquippedTag() const { return EquippedTag; }
-
 	FIntPoint GetCoordinatesFromHover(const FIntPoint& HoveredCoordinates) const;
 
 	/** Check if item is inside the grid (we set StartCoordinates to INDEX_NONE if it's equipped for example). */
@@ -60,7 +57,4 @@ private:
 	
 	/** Stores the first cell coordinates (top-left cell) where this item was stored in the grid. */
 	FIntPoint StartCoordinates;
-
-	/** Stores equipment slot if the item is equipped right now. */
-	FGameplayTag EquippedTag;
 };

@@ -49,7 +49,7 @@ void UDA_InventoryEquipmentSlotWidget::NativeOnDragDetected(const FGeometry& InG
 	{
 		if (UDA_InventoryDraggedItemWidget* DraggedWidget = CreateWidget<UDA_InventoryDraggedItemWidget>(GetOwningPlayer(), DraggedItemWidgetClass))
 		{
-			DraggedWidget->InitializeSlot(Item.Get(), Item->OwnerInventory->GetCellSize());
+			DraggedWidget->SetItem(Item.Get(), Item->OwnerInventory->GetCellSize());
 
 			if (UDA_InventoryItem_DragDropOperation* DragDropOperation = NewObject<UDA_InventoryItem_DragDropOperation>(this))
 			{
@@ -91,7 +91,7 @@ bool UDA_InventoryEquipmentSlotWidget::NativeOnDrop(const FGeometry& InGeometry,
 		{
 			if (Item.IsValid()) // this slot is already occupied
 			{
-				if (DraggedItem->GetEquippedTag().IsValid()) // item was moved from another equipment slot
+				/*if (DraggedItem->GetEquippedTag().IsValid()) // item was moved from another equipment slot
 				{
 					//@TODO: EquipmentComponent
 					
@@ -103,7 +103,7 @@ bool UDA_InventoryEquipmentSlotWidget::NativeOnDrop(const FGeometry& InGeometry,
 				}
 				else
 				{
-				}
+				}*/
 				return false;
 			}
 

@@ -3,6 +3,7 @@
 
 #include "UserInterface/Inventory/DA_InventoryItemWidget.h"
 
+#include "DA_InventoryItemContextMenuWidget.h"
 #include "DA_LogChannels.h"
 #include "DA_MiscUtils.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -14,17 +15,16 @@
 #include "UserInterface/Inventory/DA_InventoryDraggedItemWidget.h"
 #include "UserInterface/Inventory/DA_InventoryItem_DragDropOperation.h"
 
-void UDA_InventoryItemWidget::InitializeSlot(UDA_InventoryItem* InItem, const float InSize)
+void UDA_InventoryItemWidget::SetItem(UDA_InventoryItem* InItem, const float InSize)
 {
-	Super::InitializeSlot(InItem, InSize);
+	Super::SetItem(InItem, InSize);
 
 	ENSURE_KISMET(TooltipClass)
 	{
-		if (UDA_InventoryItemTooltipWidget* Widget = CreateWidget<UDA_InventoryItemTooltipWidget>(GetOwningPlayer(), TooltipClass))
-		{
-			Widget->InitializeTooltip(Item.Get());
-			SetToolTip(Widget);
-		}
+		UDA_InventoryItemTooltipWidget* Widget = CreateWidget<UDA_InventoryItemTooltipWidget>(GetOwningPlayer(), TooltipClass);
+
+		Widget->InitializeTooltip(Item.Get());
+		SetToolTip(Widget);
 	}
 }
 
@@ -38,7 +38,7 @@ void UDA_InventoryItemWidget::NativeOnDragDetected(const FGeometry& InGeometry, 
 	{
 		if (UDA_InventoryDraggedItemWidget* DraggedWidget = CreateWidget<UDA_InventoryDraggedItemWidget>(GetOwningPlayer(), DraggedItemWidgetClass))
 		{
-			DraggedWidget->InitializeSlot(Item.Get(), Item->OwnerInventory->GetCellSize());
+			DraggedWidget->SetItem(Item.Get(), Item->OwnerInventory->GetCellSize());
 
 			if (UDA_InventoryItem_DragDropOperation* DragDropOperation = NewObject<UDA_InventoryItem_DragDropOperation>(this))
 			{
@@ -72,6 +72,45 @@ bool UDA_InventoryItemWidget::NativeOnDrop(const FGeometry& InGeometry, const FD
 
 FReply UDA_InventoryItemWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
+	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton)
+	{
+		OpenContextMenu(InMouseEvent);
+		return FReply::Handled();
+	}
+	
 	return UWidgetBlueprintLibrary::DetectDragIfPressed(InMouseEvent, this, EKeys::LeftMouseButton).NativeReply;
+}
+
+void UDA_InventoryItemWidget::OpenContextMenu(const FPointerEvent& MouseEvent)
+{
+	ENSURE_KISMET(ContextMenuClass)
+	{
+		UDA_InventoryItemContextMenuWidget* Widget = CreateWidget<UDA_InventoryItemContextMenuWidget>(GetOwningPlayer(), ContextMenuClass);
+
+		check(Item.IsValid());
+		Widget->InitializeMenu(Item.Get());
+		Widget->OnActionChosen.BindUObject(this, &ThisClass::HandleContextActionChosen);
+
+		if (const TSharedPtr<IMenu> ExistingContextMenu = ActiveContextMenu.Pin())
+		{
+			ExistingContextMenu->Dismiss();
+		}
+
+		const FWidgetPath Path = MouseEvent.GetEventPath() ? *MouseEvent.GetEventPath() : FWidgetPath();
+	 
+		ActiveContextMenu = FSlateApplication::Get().PushMenu(TakeWidget(), Path, Widget->TakeWidget(),
+			MouseEvent.GetScreenSpacePosition(), FPopupTransitionEffect(FPopupTransitionEffect::ContextMenu));
+	}
+}
+
+void UDA_InventoryItemWidget::HandleContextActionChosen(const EDA_InventoryItemContextMenuAction InAction)
+{
+	if (InAction == EDA_InventoryItemContextMenuAction::Drop)
+	{
+		UDA_InventoryComponent* InventoryComponent = Item->OwnerInventory.Get();
+		check(InventoryComponent);
+		
+		InventoryComponent->RemoveItem(Item.Get());
+	}
 }
 

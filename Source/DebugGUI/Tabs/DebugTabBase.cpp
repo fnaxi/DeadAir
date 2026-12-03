@@ -8,6 +8,7 @@
 #include "DeadAir/Player/DA_PlayerController.h"
 #include "DebugGUI/DebugGUIUtils.h"
 #include "Engine/Console.h"
+#include "Player/DA_Character.h"
 
 UDebugTabBase::UDebugTabBase()
 {
@@ -16,6 +17,11 @@ UDebugTabBase::UDebugTabBase()
 
 void UDebugTabBase::OnInitialize()
 {
+	Player = Cast<ADA_Character>(GetPlayerPawn());
+	if (Player.IsValid())
+	{
+		Controller = Cast<ADA_PlayerController>(Player->GetController());
+	}
 }
 
 void UDebugTabBase::OnDraw()
@@ -139,5 +145,16 @@ void UDebugTabBase::EndSection(const char* Name)
 
 		DrawList->AddText(ImVec2(TextStartX, Min.y), ImGui::GetColorU32(ImGuiCol_Text), Name);
 	}
+}
+
+APawn* UDebugTabBase::GetPlayerPawn() const
+{
+	const UWorld* World = GetWorld();
+	if (!World) return nullptr;
+	
+	const APlayerController* PlayerController = World->GetFirstPlayerController();
+	if (!PlayerController) return nullptr;
+
+	return PlayerController->GetPawn();
 }
 
