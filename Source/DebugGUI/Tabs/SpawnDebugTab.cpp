@@ -16,6 +16,7 @@ class FAssetRegistryModule;
 
 USpawnDebugTab::USpawnDebugTab()
 {
+	TabName = TEXT("Spawn");
 }
 
 void USpawnDebugTab::OnInitialize()
@@ -43,45 +44,86 @@ void USpawnDebugTab::OnDraw()
 
 	if (!Player.Get() || !Inventory.Get()) return;
 
-
-	/*int32 i = 0;
-	for (const FAssetData& Asset : ItemDefinitionAssets)
+	BEGIN_SECTION("Spawn Item in Inventory")
 	{
-		int32 Count = 0;
-		if (ImGui::InputInt(IMTEXT(FString::Printf(TEXT("+##Item%d"), i)), &Count))
+		static char SearchFilter[128] = "";
+		static TMap<FName, int32> Items;
+
+		ImGui::SetNextItemWidth(300.0f);
+		ImGui::InputText("##SearchFilter", SearchFilter, IM_ARRAYSIZE(SearchFilter));
+		ImGui::Spacing();
+
+		const float FooterHeight = ImGui::GetFrameHeightWithSpacing() + 8.0f;
+		if (ImGui::BeginChild("ItemListRegion", ImVec2(300, -FooterHeight), false, 0))
 		{
-		}
-		ImGui::SameLine();
-		if (ImGui::Button(IMTEXT(FString::Printf(TEXT("-##Item%d"), i))))
-		{
-			if (Count!=0)
+			FString FilterStr = UTF8_TO_TCHAR(SearchFilter);
+
+			for (const FAssetData& Asset : ItemDefinitionAssets)
 			{
-				Count--;
+				FString AssetNameStr = Asset.AssetName.ToString();
+				if (!FilterStr.IsEmpty() && !AssetNameStr.Contains(FilterStr, ESearchCase::IgnoreCase))
+				{
+					continue;
+				}
+
+				int32& Count = Items.FindOrAdd(Asset.AssetName);
+			
+				ImGui::PushID(IMTEXT(AssetNameStr));
+
+				ImGui::SetNextItemWidth(32.0f);
+				if (ImGui::InputInt("##Count", &Count, 0, 0))
+				{
+					Count = FMath::Max(0, Count);
+				}
+				ImGui::SameLine(0.0f, 4.0f);
+				if (ImGui::Button("-", ImVec2(24.0f, 0.0f)))
+				{
+					Count = FMath::Max(0, Count - 1);
+				}
+				ImGui::SameLine(0.0f, 4.0f);
+				if (ImGui::Button("+", ImVec2(24.0f, 0.0f)))
+				{
+					Count++;
+				}
+				ImGui::SameLine(0.0f, 10.0f);
+				ImGui::Text("%s", IMTEXT(AssetNameStr));
+
+				ImGui::PopID();
 			}
 		}
-		ImGui::SameLine();
-		if (ImGui::Button(IMTEXT(FString::Printf(TEXT("+##Item%d"), i))))
-		{
-		}
-		i++;
-	}*/
+		ImGui::EndChild();
 
-	int32 i = 0;
-	for (const FAssetData& Asset : ItemDefinitionAssets)
-	{
-		if (ImGui::Button(IMTEXT(FString::Printf(TEXT("Spawn##Item%d"), i))))
+		if (ImGui::Button("Spawn in Inventory"))
 		{
-			UDA_InventoryItemDefinition* ItemDefinition = Cast<UDA_InventoryItemDefinition>(Asset.GetAsset());
-			if (ensure(ItemDefinition))
+			for (const FAssetData& Asset : ItemDefinitionAssets)
 			{
-				Inventory->AddNewItem(ItemDefinition);
+				if (int32* CountPtr = Items.Find(Asset.AssetName); CountPtr && *CountPtr > 0)
+				{
+					UDA_InventoryItemDefinition* ItemDefinition = Cast<UDA_InventoryItemDefinition>(Asset.GetAsset());
+					if (ensure(ItemDefinition))
+					{
+						for (int32 k = 0; k < *CountPtr; ++k)
+						{
+							Inventory->AddNewItem(ItemDefinition);
+						}
+					}
+					*CountPtr = 0;
+				}
 			}
 		}
+	
 		ImGui::SameLine();
-		ImGui::Text(IMTEXT(Asset.AssetName.ToString()));
-		
-		i++;
+		if (ImGui::Button("Spawn in World"))
+		{
+			// ...
+		}
+
+		if (ImGui::Button("Spawn weapons & ammo in Inventory"))
+		{
+			// ...
+		}
 	}
+	END_SECTION()
 }
 
 void USpawnDebugTab::OnTick()

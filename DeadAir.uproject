@@ -10,6 +10,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "DeadAirEditor",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit"
+		},
+		{
 			"Name": "DebugGUI",
 			"Type": "DeveloperTool",
 			"LoadingPhase": "PreDefault"

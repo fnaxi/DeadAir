@@ -42,6 +42,12 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Display)
 	FIntPoint Size = FIntPoint(1);
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Apperance)
+	TSoftObjectPtr<USkeletalMesh> SkeletalMesh;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Apperance)
+	TSoftObjectPtr<UStaticMesh> StaticMesh;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = General)
 	float Weight = 0.5f;
 

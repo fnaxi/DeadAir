@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "DA_WeaponBase.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDA_OnShootSignature);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDA_OnShootEvent);
 
 /**
  * 
@@ -21,7 +21,7 @@ public:
 	ADA_WeaponBase();
 
 	UPROPERTY(BlueprintAssignable)
-	FDA_OnShootSignature OnShoot;
+	FDA_OnShootEvent OnShoot;
 	
 	UFUNCTION(BlueprintCallable)
 	void StartFire();

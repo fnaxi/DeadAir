@@ -22,6 +22,7 @@ namespace DeadAirGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Inventory,		"InputTag.Inventory");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Weapon_Fire,	"InputTag.Weapon.Fire");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Weapon_Aim,		"InputTag.Weapon.Aim");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Weapon_Reload,	"InputTag.Weapon.Reload");
 	
 	UE_DEFINE_GAMEPLAY_TAG(Equipment_Primary,		"Equipment.Primary");
 	UE_DEFINE_GAMEPLAY_TAG(Equipment_Secondary,		"Equipment.Secondary");

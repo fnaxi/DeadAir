@@ -38,9 +38,9 @@ void ADebugGUI::BeginPlay()
 	SetupImGuiStyle();
 	FImGuiModule::Get().SetInputMode(false);
 
-	AddDebugTab<UToolSettingsDebugTab>();
 	AddDebugTab<USpawnDebugTab>();
-	
+	AddDebugTab<UToolSettingsDebugTab>();
+
 	for (TObjectPtr Tab : Tabs)
 	{
 		if (ensureMsgf(Tab, TEXT("The tab was not created properly!")))
