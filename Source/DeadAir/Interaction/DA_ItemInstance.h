@@ -5,23 +5,27 @@
 #include "CoreMinimal.h"
 #include "DA_InteractableInterface.h"
 #include "GameFramework/Actor.h"
-#include "DA_ItemSpawner.generated.h"
+#include "DA_ItemInstance.generated.h"
 
 UCLASS()
-class DEADAIR_API ADA_ItemSpawner : public AActor, public IDA_InteractableInterface
+class DEADAIR_API ADA_ItemInstance : public AActor, public IDA_InteractableInterface
 {
 	GENERATED_BODY()
 
+	friend class UDA_InventoryComponent;
+
 public:
 	// Sets default values for this actor's properties
-	ADA_ItemSpawner();
+	ADA_ItemInstance();
 
-	virtual void OnInteracted(class ADA_Character* Character) override;
+	void SetItem(class UDA_InventoryItem* InItem);
+
+	virtual void OnInteracted(ADA_Character* Character) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
-
+	
 protected:
 	UPROPERTY(VisibleAnywhere, Category = Components)
-	TObjectPtr<class UBoxComponent> Collision;
+	TObjectPtr<class UBoxComponent> PickupBox;
 
 	UPROPERTY(VisibleAnywhere, Category = Components)
 	TObjectPtr<UStaticMeshComponent> StaticMesh;
@@ -30,8 +34,14 @@ protected:
 	TObjectPtr<USkeletalMeshComponent> SkeletalMesh;
 
 	UPROPERTY(EditInstanceOnly, Category = Gameplay)
-	TObjectPtr<class UDA_InventoryItemDefinition> ItemDefinition;
+	TObjectPtr<class UDA_InventoryItemDefinition> SpawnItemDefinition;
 
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+private:
+	UPROPERTY()
+	TObjectPtr<class UDA_InventoryItem> Item;
+	
+	void UpdateItem();
 };

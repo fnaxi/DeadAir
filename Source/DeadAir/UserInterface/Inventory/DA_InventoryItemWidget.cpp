@@ -8,7 +8,6 @@
 #include "DA_MiscUtils.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Components/Image.h"
-#include "Components/PanelWidget.h"
 #include "Inventory/DA_InventoryComponent.h"
 #include "Inventory/DA_InventoryItem.h"
 #include "UserInterface/Inventory/DA_InventoryItemTooltipWidget.h"
@@ -110,7 +109,7 @@ void UDA_InventoryItemWidget::HandleContextActionChosen(const EDA_InventoryItemC
 		UDA_InventoryComponent* InventoryComponent = Item->OwnerInventory.Get();
 		check(InventoryComponent);
 		
-		InventoryComponent->RemoveItem(Item.Get());
+		InventoryComponent->DropItem(Item.Get());
 	}
 }
 

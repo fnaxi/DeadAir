@@ -77,22 +77,29 @@ public:
 	//@TODO: FindItemAtCoordinates
 
 	/**
+	 * Adds an item instance to the inventory.
+	 *
+	 * @param	Item			Item to add to the inventory.
+	 * @return True, if the item is added to the inventory. False otherwise.
+	 */
+	bool AddItem(UDA_InventoryItem* Item);
+	
+	/**
 	 * Adds an item to the inventory using a name of the data asset.
 	 * 
 	 * @param	ItemName		Name of the data asset.
 	 */
-	void AddNewItemByName(const FName& ItemName); //@TODO: Quantity
-	
+	void AddNewItemByName(const FName& ItemName);
+
 	/**
 	 * Adds a new item instance to the inventory.
 	 *
 	 * @param	Definition		Data asset of the item.
-	 * @param	Quantity		Quantity to add.
 	 * @return True, if the item is added to the inventory. False otherwise.
 	 */
 	UFUNCTION(BlueprintCallable)
-	bool AddNewItem(UDA_InventoryItemDefinition* Definition, int32 Quantity = 1);
-	
+	bool AddNewItem(UDA_InventoryItemDefinition* Definition);
+
 	/**
 	 * Removes an existing item instance from the inventory.
 	 *
@@ -101,7 +108,10 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable)
 	bool RemoveItem(UDA_InventoryItem* Item);
-	
+
+	UFUNCTION(BlueprintCallable)
+	void DropItem(UDA_InventoryItem* Item);
+
 	/**
 	 * Moves an existing item to the specified grid coordinates.
 	 *
@@ -136,14 +146,6 @@ private:
 	/** Holds stored items and their grid coordinates. */
 	UPROPERTY()
 	TArray<TObjectPtr<UDA_InventoryItem>> Items;
-
-	/**
-	 * Adds an item instance to the inventory.
-	 *
-	 * @param	Item			Item to add to the inventory.
-	 * @return True, if the item is added to the inventory. False otherwise.
-	 */
-	bool AddItem(UDA_InventoryItem* Item);
 
 	/** Notifies all listeners that the inventory has been updated. */
 	void NotifyInventoryUpdated();

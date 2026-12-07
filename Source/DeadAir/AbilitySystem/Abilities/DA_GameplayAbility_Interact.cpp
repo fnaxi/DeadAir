@@ -20,7 +20,7 @@ void UDA_GameplayAbility_Interact::InputReleased(const FGameplayAbilitySpecHandl
 }
 
 void UDA_GameplayAbility_Interact::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-                                                   const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+													const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 
@@ -44,7 +44,7 @@ void UDA_GameplayAbility_Interact::ActivateAbility(const FGameplayAbilitySpecHan
 		QueryParams.AddIgnoredActor(PlayerController->GetPawn());
 		
 		const bool bHit = World->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, TraceChannel, QueryParams);
-		DrawDebugLine(World, StartLocation - 25.0f, EndLocation, FColor::Cyan, false, 3.f, 0, 1.f);
+		DrawDebugLine(World, StartLocation, EndLocation, FColor(0, 255, 255, 125), false, 3.f, 0, 1.f);
 
 		if (bHit)
 		{

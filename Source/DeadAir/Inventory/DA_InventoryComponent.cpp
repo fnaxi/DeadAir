@@ -7,7 +7,9 @@
 #include "DA_LogChannels.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
+#include "Interaction/DA_ItemInstance.h"
 #include "Inventory/DA_InventoryItem.h"
+#include "Player/DA_Character.h"
 
 // Sets default values
 UDA_InventoryComponent::UDA_InventoryComponent()
@@ -152,9 +154,9 @@ void UDA_InventoryComponent::AddNewItemByName(const FName& ItemName)
 	AddNewItem(ItemDefinition);
 }
 
-bool UDA_InventoryComponent::AddNewItem(UDA_InventoryItemDefinition* Definition, const int32 Quantity)
+bool UDA_InventoryComponent::AddNewItem(UDA_InventoryItemDefinition* Definition)
 {
-	UDA_InventoryItem* Item = CreateItem(Definition); //@TODO: Use quantity
+	UDA_InventoryItem* Item = CreateItem(Definition);
 	if (Item == nullptr) return false;
 	
 	const FIntPoint Coordinates = GetFreeCellThatFitsItem(Item->GetSizeInCells());
@@ -175,6 +177,20 @@ bool UDA_InventoryComponent::RemoveItem(UDA_InventoryItem* Item)
 	
 	NotifyInventoryUpdated();
 	return true;
+}
+
+void UDA_InventoryComponent::DropItem(UDA_InventoryItem* Item)
+{
+	check(Item && Item->GetDefinition() && GetWorld() && GetOwner());
+
+	const ADA_Character* Character = Cast<ADA_Character>(GetOwner());
+	checkf(Character, TEXT("The owner is not a character!"));
+
+	RemoveItem(Item);
+	if (ADA_ItemInstance* ItemActor = GetWorld()->SpawnActor<ADA_ItemInstance>(ADA_ItemInstance::StaticClass(), Character->GetDropItemTransform()))
+	{
+		ItemActor->SetItem(Item);
+	}
 }
 
 bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIntPoint& Destination)

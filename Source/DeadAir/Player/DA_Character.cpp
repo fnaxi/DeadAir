@@ -28,6 +28,9 @@ ADA_Character::ADA_Character()
 
 	Hand = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Hand"));
 	Hand->SetupAttachment(Camera);
+
+	DropItemLocation = CreateDefaultSubobject<USceneComponent>(TEXT("DropItemLocation"));
+	DropItemLocation->SetupAttachment(GetRootComponent());
 	
 	InventoryComponent = CreateDefaultSubobject<UDA_InventoryComponent>(TEXT("Inventory"));
 	EquipmentComponent = CreateDefaultSubobject<UDA_EquipmentComponent>(TEXT("Equipment"));
@@ -37,6 +40,11 @@ ADA_Character::ADA_Character()
 UAbilitySystemComponent* ADA_Character::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent.Get();
+}
+
+const FTransform& ADA_Character::GetDropItemTransform() const
+{
+	return DropItemLocation->GetComponentTransform();
 }
 
 // Called when the game starts or when spawned

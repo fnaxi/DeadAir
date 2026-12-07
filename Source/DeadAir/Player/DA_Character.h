@@ -29,6 +29,8 @@ public:
 
 	UPROPERTY(BlueprintReadOnly, Category = Gameplay)
 	TObjectPtr<class ADA_WeaponBase> Weapon; //@TODO: equipment
+
+	const FTransform& GetDropItemTransform() const;
 	
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Components)
@@ -37,6 +39,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Components)
 	TObjectPtr<USkeletalMeshComponent> Hand;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Components)
+	TObjectPtr<USceneComponent> DropItemLocation;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Components)
 	TObjectPtr<class UDA_InventoryComponent> InventoryComponent;
 

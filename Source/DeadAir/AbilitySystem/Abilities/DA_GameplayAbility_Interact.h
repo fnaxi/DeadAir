@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(Abstract)
 class DEADAIR_API UDA_GameplayAbility_Interact : public UDA_GameplayAbility
 {
 	GENERATED_BODY()
