@@ -28,12 +28,9 @@ ADebugGUI::ADebugGUI()
 void ADebugGUI::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (GetWorld())
-	{
-		PlayerController = GetWorld()->GetFirstPlayerController();
-		check(PlayerController.IsValid())
-	}
+	
+	PlayerController = GetWorld()->GetFirstPlayerController();
+	check(PlayerController.IsValid())
 	
 	SetupImGuiStyle();
 	FImGuiModule::Get().SetInputMode(false);
@@ -81,7 +78,7 @@ void ADebugGUI::DrawGUI(const bool& bInputMode)
 	{
 		bInitialized = true;
 		ImGui::SetNextWindowPos(ImVec2(25, 25));
-		ImGui::SetNextWindowSize(ImVec2(870, 390));
+		ImGui::SetNextWindowSize(ImVec2(950, 450));
 	}
 	
 	ImGui::Begin(
@@ -107,7 +104,7 @@ void ADebugGUI::DrawGUI(const bool& bInputMode)
 
 void ADebugGUI::UpdateInputMode(bool bInInputMode)
 {
-	if (PlayerController.Get() && bInInputMode != bLastInputMode)
+	if (bInInputMode != bLastInputMode)
 	{
 		bLastInputMode = bInInputMode;
 		if (bInInputMode)

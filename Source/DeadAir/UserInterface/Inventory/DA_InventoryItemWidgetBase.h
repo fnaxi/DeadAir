@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air"))
 class DEADAIR_API UDA_InventoryItemWidgetBase : public UCommonUserWidget
 {
 	GENERATED_BODY()
@@ -30,4 +30,8 @@ protected:
 	TWeakObjectPtr<UDA_InventoryItem> Item;
 
 	void SetSlotSize(float Size) const;
+
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air")); }
+#endif // WITH_EDITOR
 };

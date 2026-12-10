@@ -11,6 +11,20 @@ UDA_EquipmentComponent::UDA_EquipmentComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
+UDA_InventoryItem* UDA_EquipmentComponent::EquipItem(FGameplayTag Slot, UDA_InventoryItem* NewItem)
+{
+	//@TODO: equipment component
+
+	// Equipment.Add()
+	
+	//@TODO: swap item
+	return nullptr;
+}
+
+void UDA_EquipmentComponent::UnequipItem(FGameplayTag Slot)
+{
+}
+
 class UDA_InventoryItem* UDA_EquipmentComponent::GetItem(const FGameplayTag InTag)
 {
 	TObjectPtr<UDA_InventoryItem>* Item = Equipment.Find(InTag);

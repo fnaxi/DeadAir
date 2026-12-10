@@ -24,7 +24,5 @@ public class DevWatermark : ModuleRules
 		[
 			"Settings"
 		]);
-		
-		//BuildName = "Work in Progress. Subject to change";
 	}
 }

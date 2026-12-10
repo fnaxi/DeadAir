@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air"))
 class DEADAIR_API UDA_InventoryItemTooltipWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -26,4 +26,8 @@ protected:
 
 	UPROPERTY(meta=(BindWidget))
 	TObjectPtr<UCommonTextBlock> WeightText;
+
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air")); }
+#endif // WITH_EDITOR
 };

@@ -9,6 +9,7 @@
 #include "DA_MiscUtils.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Components/Image.h"
+#include "Equipment/DA_EquipmentComponent.h"
 #include "Inventory/DA_InventoryComponent.h"
 #include "Inventory/DA_InventoryItem.h"
 #include "Equipment/DA_InventoryItemFragment_Equipable.h"
@@ -19,10 +20,14 @@ void UDA_InventoryEquipmentSlotWidget::UpdateSlot(UDA_InventoryItem* InItem)
 	Item = InItem;
 	if (!Item.IsValid())
 	{
+		EquipmentComponent->UnequipItem(EquipmentSlot);
+
 		Icon->SetVisibility(ESlateVisibility::Hidden);
 	}
 	else
-	{
+	{		
+		EquipmentComponent->EquipItem(EquipmentSlot, Item.Get());
+		
 		if (const UGameInstance* GameInstance = GetGameInstance())
 		{
 			if (UDA_UIManagerSubsystem* UIManager = GameInstance->GetSubsystem<UDA_UIManagerSubsystem>())
@@ -39,15 +44,19 @@ void UDA_InventoryEquipmentSlotWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	
 	UpdateSlot(nullptr);
+	
+	EquipmentComponent = GetOwningPlayerPawn()->FindComponentByClass<UDA_EquipmentComponent>();
+	check(EquipmentComponent.IsValid());
 }
 
 void UDA_InventoryEquipmentSlotWidget::NativeOnDragDetected(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent, UDragDropOperation*& OutOperation)
 {
 	Super::NativeOnDragDetected(InGeometry, InMouseEvent, OutOperation);
-
+	
 	ENSURE_KISMET(DraggedItemWidgetClass)
 	{
-		if (UDA_InventoryDraggedItemWidget* DraggedWidget = CreateWidget<UDA_InventoryDraggedItemWidget>(GetOwningPlayer(), DraggedItemWidgetClass))
+		UDA_InventoryDraggedItemWidget* DraggedWidget = CreateWidget<UDA_InventoryDraggedItemWidget>(GetOwningPlayer(), DraggedItemWidgetClass);
+		if (Item.IsValid())
 		{
 			DraggedWidget->SetItem(Item.Get(), Item->OwnerInventory->GetCellSize());
 
@@ -107,13 +116,10 @@ bool UDA_InventoryEquipmentSlotWidget::NativeOnDrop(const FGeometry& InGeometry,
 				return false;
 			}
 
-			UpdateSlot(DraggedItem);
-			// DraggedItem->Equip(EquipmentSlot);
-
-			UDA_InventoryComponent* InventoryComponent = Item->OwnerInventory.Get();
+			UpdateSlot(DraggedItem); // Item is now DraggedItem
 			
-			// MoveItem() with INDEX_NONE always returns true btw
-			return InventoryComponent->MoveItem(Item.Get(), INDEX_NONE);
+			UDA_InventoryComponent* InventoryComponent = Item->OwnerInventory.Get();
+			return InventoryComponent->MoveItem(Item.Get(), INDEX_NONE); // MoveItem() with INDEX_NONE always will return true btw
 		}
 		else
 		{

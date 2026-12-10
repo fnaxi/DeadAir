@@ -12,7 +12,7 @@ class UDA_InventoryGridWidget;
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air"))
 class DEADAIR_API UDA_InventoryCellWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -49,6 +49,10 @@ protected:
 	virtual void NativeOnDragCancelled(const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air")); }
+#endif // WITH_EDITOR
+	
 private:
 	UPROPERTY()
 	TWeakObjectPtr<UDA_InventoryGridWidget> Grid;

@@ -1,9 +1,10 @@
 // CopyRight © Dead Air Game. All Rights Reserved.
 
 
-#include "DA_ItemInstance.h"
+#include "DA_InteractableItem.h"
 
 #include "DA_LogChannels.h"
+#include "DA_MiscUtils.h"
 #include "Components/BoxComponent.h"
 #include "Inventory/DA_InventoryComponent.h"
 #include "Inventory/DA_InventoryItem.h"
@@ -12,7 +13,7 @@
 #include "Player/DA_Character.h"
 
 // Sets default values
-ADA_ItemInstance::ADA_ItemInstance()
+ADA_InteractableItem::ADA_InteractableItem()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
@@ -30,7 +31,7 @@ ADA_ItemInstance::ADA_ItemInstance()
 	SkeletalMesh->SetupAttachment(PickupBox);
 }
 
-void ADA_ItemInstance::OnInteracted(ADA_Character* Character)
+void ADA_InteractableItem::OnInteracted(ADA_Character* Character)
 {
 	check(Character);
 
@@ -44,38 +45,35 @@ void ADA_ItemInstance::OnInteracted(ADA_Character* Character)
 		else
 		{
 			check(Item);
-			Item->SetStartCoordinates(Inventory->GetFreeCellThatFitsItem(Item->GetSizeInCells()));
-			Inventory->AddItem(Item);
+
+			Inventory->PickupItem(Item);
 		}
 		Destroy();
 	}
 }
 
-void ADA_ItemInstance::OnConstruction(const FTransform& Transform)
+void ADA_InteractableItem::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 
 	UpdateItem();
 }
 
-void ADA_ItemInstance::SetItem(class UDA_InventoryItem* InItem)
+void ADA_InteractableItem::SetItem(class UDA_InventoryItem* InItem)
 {
 	check(InItem);
-	
 	Item = InItem;
-	Item->OwnerInventory = nullptr;
-	Item->Rename(nullptr, this, REN_DontCreateRedirectors);
 
 	UpdateItem();
 }
 
 // Called when the game starts or when spawned
-void ADA_ItemInstance::BeginPlay()
+void ADA_InteractableItem::BeginPlay()
 {
 	Super::BeginPlay();
 }
 
-void ADA_ItemInstance::UpdateItem()
+void ADA_InteractableItem::UpdateItem()
 {
 	UDA_InventoryItemDefinition* Definition = (Item ? Item->GetDefinition() : SpawnItemDefinition.Get());
 	if (Definition && ensure(!Definition->StaticMesh.IsNull() || !Definition->SkeletalMesh.IsNull()))
@@ -87,7 +85,7 @@ void ADA_ItemInstance::UpdateItem()
 			const FBoxSphereBounds Bounds = SkeletalMesh->GetLocalBounds();
 			PickupBox->SetBoxExtent(Bounds.BoxExtent);
 			
-			SkeletalMesh->SetRelativeLocation( -Bounds.Origin );
+			SkeletalMesh->SetRelativeLocation( -(Bounds.Origin) );
 		}
 		else if (StaticMesh && !Definition->StaticMesh.IsNull())
 		{
@@ -95,7 +93,7 @@ void ADA_ItemInstance::UpdateItem()
 			
 			FVector MinBounds, MaxBounds;
 			StaticMesh->GetLocalBounds(MinBounds, MaxBounds);
-
+			
 			//@TODO: pickup box extent for static meshes
 			// PickupBox->SetBoxExtent();
 		}

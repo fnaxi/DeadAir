@@ -21,6 +21,11 @@ public:
 
 	class UDA_InventoryItem* GetItem(FGameplayTag InTag);
 
+	/** Equips a new item and returns pointer to the old one if it was swapped. */
+	UDA_InventoryItem* EquipItem(FGameplayTag Slot, UDA_InventoryItem* NewItem);
+
+	void UnequipItem(FGameplayTag Slot);
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

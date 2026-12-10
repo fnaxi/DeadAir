@@ -10,7 +10,7 @@
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air"))
 class DEADAIR_API UDA_InventoryEquipmentSlotWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -36,7 +36,14 @@ protected:
 
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air")); }
+#endif // WITH_EDITOR
+	
 private:
 	UPROPERTY()
 	TWeakObjectPtr<UDA_InventoryItem> Item;
+
+	UPROPERTY()
+	TWeakObjectPtr<class UDA_EquipmentComponent> EquipmentComponent;
 };

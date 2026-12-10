@@ -5,10 +5,10 @@
 #include "CoreMinimal.h"
 #include "DA_InteractableInterface.h"
 #include "GameFramework/Actor.h"
-#include "DA_ItemInstance.generated.h"
+#include "DA_InteractableItem.generated.h"
 
 UCLASS()
-class DEADAIR_API ADA_ItemInstance : public AActor, public IDA_InteractableInterface
+class DEADAIR_API ADA_InteractableItem : public AActor, public IDA_InteractableInterface
 {
 	GENERATED_BODY()
 
@@ -16,7 +16,7 @@ class DEADAIR_API ADA_ItemInstance : public AActor, public IDA_InteractableInter
 
 public:
 	// Sets default values for this actor's properties
-	ADA_ItemInstance();
+	ADA_InteractableItem();
 
 	void SetItem(class UDA_InventoryItem* InItem);
 

@@ -3,6 +3,10 @@
 
 #include "DA_ActivatableWidget.h"
 
+UDA_ActivatableWidget::UDA_ActivatableWidget(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
+{
+}
+
 TOptional<FUIInputConfig> UDA_ActivatableWidget::GetDesiredInputConfig() const
 {
 	switch (InputConfig)

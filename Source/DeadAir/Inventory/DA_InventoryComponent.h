@@ -75,14 +75,8 @@ public:
 	FIntPoint GetFreeCellThatFitsItem(TArray<FIntPoint> const& SizeInCells);
 
 	//@TODO: FindItemAtCoordinates
-
-	/**
-	 * Adds an item instance to the inventory.
-	 *
-	 * @param	Item			Item to add to the inventory.
-	 * @return True, if the item is added to the inventory. False otherwise.
-	 */
-	bool AddItem(UDA_InventoryItem* Item);
+	
+	void PickupItem(UDA_InventoryItem* Item);
 	
 	/**
 	 * Adds an item to the inventory using a name of the data asset.
@@ -149,6 +143,14 @@ private:
 
 	/** Notifies all listeners that the inventory has been updated. */
 	void NotifyInventoryUpdated();
+
+	/**
+	 * Adds an item instance to the inventory.
+	 *
+	 * @param	Item			Item to add to the inventory.
+	 * @return True, if the item is added to the inventory. False otherwise.
+	 */
+	bool AddItem(UDA_InventoryItem* Item);
 	
 	/**
 	 * Creates an item instance from the specified item class.

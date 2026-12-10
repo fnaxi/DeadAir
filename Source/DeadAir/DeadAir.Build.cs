@@ -1,6 +1,7 @@
 // CopyRight © Dead Air Game. All Rights Reserved.
 
 using System;
+using EpicGames.Core;
 using UnrealBuildTool;
 
 public class DeadAir : ModuleRules
@@ -47,28 +48,24 @@ public class DeadAir : ModuleRules
 		
 		// Uncomment if you are using online features
 		// PrivateDependencyModuleNames.Add("OnlineSubsystem");
-
+		
 		// To include OnlineSubsystemSteam, add it to the plugins section in your uproject file with the Enabled attribute set to true
 		
-		PublicIncludePaths.AddRange(
-		[
-			"DeadAir"
-		]);
+		PublicIncludePaths.Add("DeadAir");
 
 		const string BuildType = "development";
 		
 		int BuildNumber = GenerateBuildNumber(DateTime.UtcNow.Date, DevelopmentStartDate);
-		PublicDefinitions.AddRange(
-		[
-			$"BUILD_NAME=TEXT(\"{BuildType}_build_{BuildNumber}\")"
-		]);
+		PublicDefinitions.Add($"BUILD_NAME=TEXT(\"{BuildType}_build_{BuildNumber}\")");
+
+		SetupGameplayDebuggerSupport(Target);
 	}
 	
 	public static int GenerateBuildNumber(DateTime CurrentDate, DateTime StartDate)
 	{
 		DateTime Date = CurrentDate.Date;
 		DateTime Start = StartDate.Date;
-
+		
 		if (Date < Start) return 1000;
 
 		int YearIndex = 1;

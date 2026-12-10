@@ -32,3 +32,8 @@ void UDA_LayoutWidget::NativeOnInitialized()
 	RegisterLayer(DeadAirGameplayTags::Layer_Modal,		Modal_Stack);
 }
 
+const FText UDA_LayoutWidget::GetPaletteCategory()
+{
+	return FText::FromString(TEXT("Dead Air"));
+}
+

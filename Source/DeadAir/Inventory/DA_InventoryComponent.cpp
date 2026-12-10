@@ -7,7 +7,7 @@
 #include "DA_LogChannels.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
-#include "Interaction/DA_ItemInstance.h"
+#include "Interaction/DA_InteractableItem.h"
 #include "Inventory/DA_InventoryItem.h"
 #include "Player/DA_Character.h"
 
@@ -123,6 +123,19 @@ bool UDA_InventoryComponent::AddItem(UDA_InventoryItem* Item)
 	return false;
 }
 
+void UDA_InventoryComponent::PickupItem(UDA_InventoryItem* Item)
+{
+	check(Item);
+	
+	Item->OwnerInventory = this;
+	Item->Rename(nullptr, this);
+
+	const FIntPoint Coordinates = GetFreeCellThatFitsItem(Item->GetSizeInCells());
+	Item->SetStartCoordinates(Coordinates);
+
+	AddItem(Item);
+}
+
 void UDA_InventoryComponent::AddNewItemByName(const FName& ItemName)
 {
 	const FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
@@ -187,8 +200,9 @@ void UDA_InventoryComponent::DropItem(UDA_InventoryItem* Item)
 	checkf(Character, TEXT("The owner is not a character!"));
 
 	RemoveItem(Item);
-	if (ADA_ItemInstance* ItemActor = GetWorld()->SpawnActor<ADA_ItemInstance>(ADA_ItemInstance::StaticClass(), Character->GetDropItemTransform()))
+	if (ADA_InteractableItem* ItemActor = GetWorld()->SpawnActor<ADA_InteractableItem>(ADA_InteractableItem::StaticClass(), Character->GetDropItemTransform()))
 	{
+		Item->OwnerInventory = nullptr;
 		ItemActor->SetItem(Item);
 	}
 }
@@ -200,7 +214,7 @@ bool UDA_InventoryComponent::MoveItem(const UDA_InventoryItem* InItem, const FIn
 		if (Item != InItem) continue;
 
 		if (Destination == INDEX_NONE || DoesItemFit(Item->GetSizeInCells(), Destination, Item))
-		{		
+		{
 			Item->SetStartCoordinates(Destination);
 			UE_LOG(X_Inventory, Log, TEXT("%s: Moved \"%s\" item to %s coordinates"), *GetOwner()->GetName(), *Item->GetName(), *Destination.ToString())
 			

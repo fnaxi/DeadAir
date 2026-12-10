@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air Components"))
 class DEADAIR_API UDA_ButtonBase : public UCommonButtonBase
 {
 	GENERATED_BODY()
@@ -22,4 +22,8 @@ protected:
 	FText Text;
 
 	virtual void NativePreConstruct() override;
+
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air Components")); }
+#endif // WITH_EDITOR
 };

@@ -13,7 +13,7 @@ class UDA_InventoryItemWidget;
 /**
  * 
  */
-UCLASS(Abstract)
+UCLASS(Abstract, meta = (Category = "Dead Air"))
 class DEADAIR_API UDA_InventoryGridWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -39,6 +39,10 @@ protected:
 	TSubclassOf<UDA_InventoryItemWidget> ItemWidgetClass;
 
 	virtual void NativeOnInitialized() override;
+
+#if WITH_EDITOR
+	virtual const FText GetPaletteCategory() override { return FText::FromString(TEXT("Dead Air")); }
+#endif // WITH_EDITOR
 	
 private:
 	UPROPERTY()

@@ -21,7 +21,7 @@ public:
 	
 protected:
 	UPROPERTY(EditDefaultsOnly)
-	float TraceDistance = 400.f;
+	float TraceDistance = 350.f;
 
 	UPROPERTY(EditDefaultsOnly)
 	TEnumAsByte<ECollisionChannel> TraceChannel = ECC_Visibility;

@@ -48,33 +48,39 @@ void FDevWatermarkModule::ShutdownModule()
 	}
 }
 
+void FDevWatermarkModule::SetBuildName(const FString& InBuildName)
+{
+	BuildName = InBuildName;
+	UE_LOG(LogDevWatermark, Display, TEXT("Build name: %s"), *BuildName);
+}
+
 void FDevWatermarkModule::CreateDevWatermark()
 {
-	if (!GEngine || !GEngine->GameViewport) return;
+	check(GEngine && GEngine->GameViewport);
 	
 	const UDevWatermarkSettings* Settings = GetDefault<UDevWatermarkSettings>();
-	if (!Settings) return;
+	check(Settings);
 
-	if (UWorld* World = GEngine->GetCurrentPlayWorld(); World && Settings->WidgetClass)
+	UWorld* World = GEngine->GetCurrentPlayWorld();
+	if (World && Settings->WidgetClass)
 	{
-		if (UDevWatermarkWidget* DevNoticeUserWidget = CreateWidget<UDevWatermarkWidget>(World, Settings->WidgetClass))
+		UDevWatermarkWidget* DevNoticeUserWidget = CreateWidget<UDevWatermarkWidget>(World, Settings->WidgetClass);
+
+		DevNoticeWidget = DevNoticeUserWidget->TakeWidget();
+		if (!DevNoticeWidget)
 		{
-			DevNoticeWidget = DevNoticeUserWidget->TakeWidget();
-			if (!DevNoticeWidget)
-			{
-				UE_LOG(LogDevWatermark, Fatal, TEXT("Failed to create dev watermark widget!"))
-			}
+			UE_LOG(LogDevWatermark, Fatal, TEXT("Failed to create dev watermark widget!"))
+		}
 			
-			GEngine->GameViewport->AddViewportWidgetContent(DevNoticeWidget.ToSharedRef(), DEV_WATERMARK_ZORDER);
-		}
-		else
-		{
-			UE_LOG(LogDevWatermark, Error, TEXT("Failed to create dev watermark!"));
-		}
+		GEngine->GameViewport->AddViewportWidgetContent(DevNoticeWidget.ToSharedRef(), DEV_WATERMARK_ZORDER);
 	}
 	else
 	{
+#if WITH_EDITOR
 		UE_LOG(LogDevWatermark, Error, TEXT("No watermark widget class selected in project settings!"));
+#else
+		UE_LOG(LogDevWatermark, Fatal, TEXT("No watermark widget class selected in project settings!"));
+#endif
 	}
 }
 
