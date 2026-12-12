@@ -7,37 +7,45 @@
 #include "DevWatermarkSettings.h"
 #include "Components/TextBlock.h"
 #include "Fonts/FontMeasure.h"
-#include "GameFramework/PlayerState.h"
+
+#if DEV_WATERMARK_USING_STEAM
+	#include "OnlineSubsystem.h"
+	#include "Interfaces/OnlineIdentityInterface.h"
+#else
+	#include "GameFramework/PlayerState.h"
+#endif
 
 void UDevWatermarkWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	SetVisibility(ESlateVisibility::HitTestInvisible);
 
 	Settings = GetMutableDefault<UDevWatermarkSettings>();
 	if (Settings.IsValid())
 	{
 		WatermarkPositions.SetNum(Settings->Num);
 
+#if DEV_WATERMARK_USING_STEAM
+		SteamID = GetSteamID();
+#endif
+		
 		UpdateWatermarkSize(GetWatermarkText());
 		
 		InitialWatermarkTimer = TakeWidget()->RegisterActiveTimer(0.1f, FWidgetActiveTimerDelegate::CreateUObject(this, &UDevWatermarkWidget::SetInitialWatermarkPositions));
 		WatermarkTimer = TakeWidget()->RegisterActiveTimer(Settings->UpdateTime, FWidgetActiveTimerDelegate::CreateUObject(this, &UDevWatermarkWidget::UpdateWatermarkPositions));
 	}
-
+	
 	if (BuildName)
 	{
-		if (const FDevWatermarkModule* WatermarkModule = FModuleManager::Get().GetModulePtr<FDevWatermarkModule>(TEXT("DevWatermark")))
+		if (Settings.IsValid() && Settings->BuildNameBehavior != EDevWatermarkBuildNameMode::HideInEditor)
 		{
-			const FString Name = WatermarkModule->GetBuildName();
-			if (Settings.IsValid() && (Settings->BuildNameBehavior == EDevWatermarkBuildNameBehavior::AlwaysShowWorkInProgress ||
-				WITH_EDITOR && Settings->BuildNameBehavior == EDevWatermarkBuildNameBehavior::ShowWorkInProgressOnlyInEditor))
-			{
-				BuildName->SetText(FText::FromString(Settings->WorkInProgressText));
-			}
-			else
-			{
-				BuildName->SetText( FText::FromString(Name) );
-			}
+			BuildName->SetText( FText::FromString(GetBuildName()) );
+			BuildName->SetVisibility(ESlateVisibility::HitTestInvisible);
+		}
+		else
+		{
+			BuildName->SetVisibility(ESlateVisibility::Hidden);
 		}
 	}
 	
@@ -54,21 +62,17 @@ void UDevWatermarkWidget::NativeDestruct()
 }
 
 int32 UDevWatermarkWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
-										FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+                                       FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	const int32 LayerID = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
 	if (!Settings.Get()) return LayerID + 1;
 	
 	for (int32 i = 0; i < WatermarkPositions.Num(); ++i)
 	{
-		if (!WatermarkPositions.IsValidIndex(i))
-		{
-			UE_LOG(LogDevWatermark, Error, TEXT("Watermark with %i index is invalid!"), i)
-			continue;
-		}
+		if (!WatermarkPositions.IsValidIndex(i)) continue;
 		
-		FPaintGeometry PaintGeometry = AllottedGeometry.ToPaintGeometry(WatermarkSize, FSlateLayoutTransform(WatermarkPositions[i]));
-		FSlateDrawElement::MakeText(OutDrawElements, LayerId, PaintGeometry, GetWatermarkText(), Settings->Font, ESlateDrawEffect::None, Settings->Color);
+		FPaintGeometry WatermarkGeometry = AllottedGeometry.ToPaintGeometry(WatermarkSize, FSlateLayoutTransform(WatermarkPositions[i]));
+		FSlateDrawElement::MakeText(OutDrawElements, LayerId, WatermarkGeometry, GetWatermarkText(), Settings->Font, ESlateDrawEffect::None, Settings->Color);
 	}
 	
 	return LayerID + 1;
@@ -76,11 +80,11 @@ int32 UDevWatermarkWidget::NativePaint(const FPaintArgs& Args, const FGeometry& 
 
 EActiveTimerReturnType UDevWatermarkWidget::SetInitialWatermarkPositions(double InCurrentTime, float InDeltaTime)
 {
-	// FIXME: This is bad, but I'm not sure to what delegate we can subscribe here 
+	// FIXME: This is bad, but I'm not sure to which delegate we can subscribe here 
 	if (GetWorld()->GetFirstPlayerController() && GetCachedGeometry().GetLocalSize() != 0.0f)
 	{
 		UpdateWatermarkSize(GetWatermarkText());
-		UpdateWatermarkPositions(0.0, 0.0f);
+		UpdateWatermarkPositions(0, 0.f);
 		bWatermarksAreSet = true;
 		
 		return EActiveTimerReturnType::Stop;
@@ -90,14 +94,12 @@ EActiveTimerReturnType UDevWatermarkWidget::SetInitialWatermarkPositions(double 
 
 EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCurrentTime, float InDeltaTime)
 {
-	if (!Settings.Get()) return EActiveTimerReturnType::Continue;
-
 	for (int32 i = 0; i < Settings->Num; ++i)
 	{
 		int32 Attempts = 0;
 		FVector2D NewPosition;
 		
-		constexpr int32 MaxAttempts = 8;
+		constexpr int32 MaxAttempts = 10;
 		while (Attempts < MaxAttempts)
 		{ 
 			Attempts++;
@@ -116,7 +118,7 @@ EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCu
 			UE_LOG(LogDevWatermark, Warning, TEXT("Attempts exceeded for watermark %d; position may overlap"), i);
 		}
 
-		UE_LOG(LogDevWatermark, Verbose, TEXT("Updated watermark %i with position (%i attempts): X[%.0f] Y[%.0f]"), i, Attempts,  NewPosition.X, NewPosition.Y);
+		UE_LOG(LogDevWatermark, Verbose, TEXT("Updated watermark %i with position (%i attempts): %s"), i, Attempts, *NewPosition.ToString());
 	}
 
 	return EActiveTimerReturnType::Continue;
@@ -124,8 +126,6 @@ EActiveTimerReturnType UDevWatermarkWidget::UpdateWatermarkPositions(double InCu
 
 FVector2D UDevWatermarkWidget::GenerateNewWatermarkPosition(const FVector2D CanvasSize) const
 {
-	if (!Settings.Get()) return FVector2D();
-	
 	const float RandX = FMath::FRandRange(Settings->ClipX, CanvasSize.X - Settings->ClipX - WatermarkSize.X);
 	const float RandY = FMath::FRandRange(Settings->ClipY, CanvasSize.Y - Settings->ClipY - WatermarkSize.Y);
 	
@@ -134,8 +134,6 @@ FVector2D UDevWatermarkWidget::GenerateNewWatermarkPosition(const FVector2D Canv
 
 bool UDevWatermarkWidget::IsWatermarkOverlaps(FVector2D Position) const
 {
-	if (!Settings.Get()) return false;
-	
 	for (int32 j = 0; j < Settings->Num; ++j)
 	{
 		const FVector2D OtherPos = WatermarkPositions[j];
@@ -152,26 +150,57 @@ bool UDevWatermarkWidget::IsWatermarkOverlaps(FVector2D Position) const
 	return false;
 }
 
+#if DEV_WATERMARK_USING_STEAM
+FString UDevWatermarkWidget::GetSteamID()
+{
+#if WITH_EDITOR
+	if (GIsEditor) return TEXT("PIE Session");
+#endif
+
+	const IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get(STEAM_SUBSYSTEM);
+	if (!OnlineSubsystem)
+	{
+		UE_LOG(LogDevWatermark, Fatal, TEXT("Steam must be running in the background to launch the build!"));
+		return TEXT("");
+	}
+
+	const IOnlineIdentityPtr Identity = OnlineSubsystem->GetIdentityInterface();
+	if (!Identity.IsValid())
+	{
+		UE_LOG(LogTemp, Fatal, TEXT("Steam identity service is unavailable! Please ensure Steam is running."));
+		return TEXT("");
+	}
+
+	TSharedPtr<const FUniqueNetId> UserId = Identity->GetUniquePlayerId(0);
+	if (!UserId.IsValid())
+	{
+		UE_LOG(LogTemp, Fatal, TEXT("Could not retrieve Steam ID! Please log into Steam and restart the build."));
+		return TEXT("");
+	}
+
+	return FString::Printf(TEXT("%s/%s"), FPlatformProcess::UserName(), *UserId->ToString());
+}
+#endif
+
 FString UDevWatermarkWidget::GetWatermarkText() const
 {
-	if (Settings.IsValid() && Settings->bDebuggingWatermark)
-	{
-		return Settings->DebugWatermarkText;
-	}
-	else
-	{
-		const UWorld* World = GetWorld();
-		if (!World) return TEXT("invalid_id");
+#if DEV_WATERMARK_USING_STEAM
+	const FString Timestamp = FDateTime::UtcNow().ToIso8601();
+	const FString WatermarkText = FString::Printf(TEXT("%s\n%s\nNot for public distribution"), *SteamID, *Timestamp);
+
+	return WatermarkText;
+#else
+	const UWorld* World = GetWorld();
+	check(World);
 	
-		const APlayerController* PlayerController = World->GetFirstPlayerController();
-		if (!PlayerController || !PlayerController->PlayerState) return TEXT("invalid_id");
+	const APlayerController* PlayerController = World->GetFirstPlayerController();
+	
+	const FString UserID = (PlayerController && PlayerController->PlayerState) ? PlayerController->PlayerState->GetPlayerName() : TEXT("??");
+	const FString UserName = FPlatformProcess::UserName();
+	const FString WatermarkText = FString::Printf(TEXT("%s/%s"), *UserName, *UserID);
 
-		const FString UserID = PlayerController->PlayerState->GetPlayerName();
-		const FString UserName = FPlatformProcess::UserName();
-		const FString WatermarkText = FString::Printf(TEXT("%s/%s"), *UserName, *UserID);
-
-		return WatermarkText;
-	}
+	return WatermarkText;
+#endif
 }
 
 void UDevWatermarkWidget::UpdateWatermarkSize(const FString& Text)
@@ -190,6 +219,21 @@ void UDevWatermarkWidget::OnViewportResized(FViewport* Viewport, uint32 Unused)
 {
 	if (!bWatermarksAreSet) return;
 	
-	UpdateWatermarkPositions(0.0f, 0.0f);
+	UpdateWatermarkPositions(0, 0.f);
+}
+
+FString UDevWatermarkWidget::GetBuildName() const
+{
+	const FDevWatermarkModule* WatermarkModule = FModuleManager::Get().GetModulePtr<FDevWatermarkModule>(TEXT("DevWatermark"));
+
+	if (Settings->BuildNameBehavior == EDevWatermarkBuildNameMode::ShowWorkInProgress ||
+		(WITH_EDITOR && Settings->BuildNameBehavior == EDevWatermarkBuildNameMode::ShowWorkInProgressInEditor))
+	{
+		return Settings->WorkInProgressText;
+	}
+	else
+	{
+		return WatermarkModule->GetBuildName();
+	}
 }
 
